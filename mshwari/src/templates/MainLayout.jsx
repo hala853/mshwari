@@ -8,7 +8,7 @@ export default function MainLayout() {
   const isAuth = pathname === "/auth";
 
   useEffect(() => {
-    if (!hash) return;
+    if (!hash || hash === "#") return;
     const id = hash.slice(1);
     const timer = window.setTimeout(() => {
       document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
