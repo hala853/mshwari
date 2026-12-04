@@ -17,17 +17,17 @@ export default function Navbar() {
   const scrollToTop = (event) => {
     event.preventDefault();
     if (location.pathname !== "/") navigate("/");
-    window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" }));
+    window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "instant" }));
   };
 
   const scrollToSection = (event, sectionId) => {
     event.preventDefault();
     if (location.pathname !== "/") {
       navigate({ pathname: "/" });
-      window.setTimeout(() => document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
+      window.setTimeout(() => document.getElementById(sectionId)?.scrollIntoView({ behavior: "instant", block: "start" }), 150);
       return;
     }
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById(sectionId)?.scrollIntoView({ behavior: "instant", block: "start" });
   };
   const captain = role === "captain";
   const admin = role === "admin";
