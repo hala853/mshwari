@@ -1,0 +1,49 @@
+import { Link } from "react-router-dom";
+import { ArrowLeft, Check, Sparkles } from "lucide-react";
+import { SERVICES } from "../constants";
+import { useAuth } from "../context/AuthContext";
+import MapIllustration from "../components/MapIllustration";
+import { useAppearance } from "../context/AppearanceContext";
+
+const serviceArt = {
+  ar: [
+    { emoji: "🚙", title: "غسيل سيارة", desc: "على باب منزلك" },
+    { emoji: "🎟️", title: "حجز دور", desc: "حجز دورك لتجنب الانتظار" },
+    { emoji: "🛒", title: "تسوق وتبضع", desc: "تسوق وخلّي الباقي علينا" },
+    { emoji: "🚘", title: "مشوار خاص", desc: "مشوارك الخاص بأمان" },
+  ],
+  en: [
+    { emoji: "🚙", title: "Car wash", desc: "At your doorstep" },
+    { emoji: "🎟️", title: "Queue booking", desc: "Book your place and skip waiting" },
+    { emoji: "🛒", title: "Shopping", desc: "Shop while we handle the rest" },
+    { emoji: "🚘", title: "Private trip", desc: "Travel privately and safely" },
+  ],
+};
+
+export default function HomePage() {
+  const { isLoggedIn, role } = useAuth();
+  const { isArabic } = useAppearance();
+  const target = isLoggedIn ? role === "captain" ? "/captain/jobs" : role === "admin" ? "/admin" : "/client/request" : "/auth";
+  const text = isArabic ? {
+    eyebrow: "مشواري معك بكل خطوة", title1: "مشوارك، على ", title2: "كيفك", intro: "أنجز مهامك اليومية ومشاويرك بسهولة وأمان، واستمتع بخدمات مشواري المتنوعة.", start: "ابدأ رحلتك", progress: "أنجزت 3 مهام، بقي مهمة واحدة", progress2: "لمشوار مجاني", completed: "3/4 مهام مكتملة", safety: "مشوارك بأمان", kicker: "كيف نعمل؟", bottomTitle: "ثلاث خطوات، ومهمتك صارت علينا", bottomText: "اختار الخدمة، أكد طلبك، وخلي كباتن مشواري يهتموا بالباقي.", discover: "اكتشف خدماتنا", steps: [["01","اختار الخدمة","حدد الخدمة المناسبة إلك"],["02","أكد طلبك","تابع طلبك بكل سهولة"],["03","استلم وادفع","الدفع بعد انتهاء الخدمة"]]
+  } : {
+    eyebrow: "Mishwari is with you every step", title1: "Your trip, ", title2: "your way", intro: "Complete your daily tasks and trips easily and safely with Mishwari's services.", start: "Start your journey", progress: "You completed 3 tasks, with one left", progress2: "for a free trip", completed: "3/4 tasks completed", safety: "Safe trips", kicker: "How it works", bottomTitle: "Three steps, and we handle the task", bottomText: "Choose a service, confirm your request, and let a Mishwari captain handle the rest.", discover: "Explore our services", steps: [["01","Choose a service","Pick the service that suits you"],["02","Confirm your request","Track your request easily"],["03","Receive and pay","Pay after the service is completed"]]
+  };
+
+  return <div dir={isArabic ? "rtl" : "ltr"} className="home-showcase">
+    <section className="home-hero">
+      <div className="home-hero-waves"/><div className="home-hero-glow"/>
+      <div className="home-hero-copy">
+        <span className="home-eyebrow"><Sparkles size={15}/> {text.eyebrow}</span>
+        <h1>{text.title1}<span>{text.title2}</span></h1>
+        <p>{text.intro}</p>
+        <div className="home-hero-actions"><Link to={target} className="home-primary-action">{text.start} <ArrowLeft size={18}/></Link></div>
+      </div>
+      <div className="home-map-wrap"><MapIllustration className="home-map-art"/><span className="map-float-badge">✦ {text.safety}</span></div>
+      <div className="home-progress-card"><div className="progress-copy"><strong>{text.progress}<br/> {text.progress2}</strong><div className="progress-track"><i/><i/><i/><i/></div><span>{text.completed}</span></div><div className="progress-ring"><b>3<small>/4</small></b></div></div>
+      <div id="services" className="home-service-grid">{serviceArt[isArabic ? "ar" : "en"].map((item,index)=>{const service=SERVICES[index];return <Link key={item.title} to={target} state={{service:service?.id}} className={`home-service-card service-${index}`}><div className="service-card-copy"><h3>{item.title}</h3><p>{item.desc}</p></div><span className="service-3d-emoji" aria-hidden="true">{item.emoji}</span></Link>})}</div>
+    </section>
+    <section id="how-it-works" className="home-bottom-row"><div><span className="home-section-kicker">{text.kicker}</span><h2>{text.bottomTitle}</h2><p>{text.bottomText}</p></div><Link to={target} className="home-bottom-link">{text.discover} <ArrowLeft size={17}/></Link></section>
+    <div className="home-steps">{text.steps.map(([n,title,desc])=><article key={n}><b>{n}</b><div><h3>{title}</h3><p>{desc}</p></div><Check size={19}/></article>)}</div>
+  </div>;
+}
