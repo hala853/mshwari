@@ -17,28 +17,28 @@ export default function Navbar() {
   const scrollToTop = (event) => {
     event.preventDefault();
     if (location.pathname !== "/") navigate("/");
-    document.documentElement.style.scrollBehavior = "auto";
-    document.body.style.scrollBehavior = "auto";
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
-    window.scrollTo(0, 0);
     window.requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
-      window.scrollTo(0, 0);
-      document.documentElement.style.scrollBehavior = "";
-      document.body.style.scrollBehavior = "";
     });
   };
 
   const scrollToSection = (event, sectionId) => {
     event.preventDefault();
+    const scrollSection = () => {
+      const section = document.getElementById(sectionId);
+      if (!section) return;
+      const headerOffset = window.innerWidth <= 700 ? 82 : 94;
+      const top = section.getBoundingClientRect().top + window.scrollY - headerOffset;
+      window.scrollTo({ top: Math.max(0, top), left: 0, behavior: "auto" });
+    };
     if (location.pathname !== "/") {
       navigate({ pathname: "/" });
-      window.setTimeout(() => document.getElementById(sectionId)?.scrollIntoView({ behavior: "instant", block: "start" }), 150);
+      window.setTimeout(scrollSection, 150);
       return;
     }
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: "instant", block: "start" });
+    scrollSection();
   };
   const captain = role === "captain";
   const admin = role === "admin";

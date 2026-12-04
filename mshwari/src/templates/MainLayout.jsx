@@ -24,7 +24,7 @@ export default function MainLayout() {
   }, [pathname, hash]);
 
   useEffect(() => {
-    if (!hash || hash === "#" || hash === "#/" ) return;
+    if (pathname !== "/" || !hash || hash === "#" || hash === "#/" ) return;
     const id = hash.slice(1);
     const timer = window.setTimeout(() => {
       document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
