@@ -8,7 +8,23 @@ export default function MainLayout() {
   const isAuth = pathname === "/auth";
 
   useEffect(() => {
-    if (!hash || hash === "#") return;
+    if ("scrollRestoration" in window.history) {
+      const previous = window.history.scrollRestoration;
+      window.history.scrollRestoration = "manual";
+      return () => { window.history.scrollRestoration = previous; };
+    }
+  }, []);
+
+  useEffect(() => {
+    if (pathname === "/" && (!hash || hash === "#/")) {
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+      window.scrollTo(0, 0);
+    }
+  }, [pathname, hash]);
+
+  useEffect(() => {
+    if (!hash || hash === "#" || hash === "#/" ) return;
     const id = hash.slice(1);
     const timer = window.setTimeout(() => {
       document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
