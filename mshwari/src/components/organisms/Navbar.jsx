@@ -49,8 +49,8 @@ export default function Navbar() {
     ["/", isArabic ? "الرئيسية" : "Home", Home], ["/", isArabic ? "الخدمات" : "Services", Plus], ["/", isArabic ? "كيف نعمل" : "How it works", ClipboardList], ["/auth", isArabic ? "انضم ككابتن" : "Join as captain", UserRound],
   ] : admin ? [
     ["/", isArabic ? "الموقع" : "Website", Home],
-    ["/#services", isArabic ? "الخدمات" : "Services", Plus],
-    ["/#how-it-works", isArabic ? "كيف نعمل" : "How it works", ClipboardList],
+    ["/", isArabic ? "الخدمات" : "Services", Plus],
+    ["/", isArabic ? "كيف نعمل" : "How it works", ClipboardList],
     ["/admin", isArabic ? "لوحة التحكم" : "Dashboard", LayoutDashboardIcon],
   ] : [
     ["/", labels.home, Home],
@@ -67,7 +67,7 @@ export default function Navbar() {
       <div className="mx-auto flex h-[70px] max-w-6xl items-center gap-2 px-3 sm:h-[82px] sm:gap-4 sm:px-5">
         <Link to="/" aria-label="Mishwari home" className="flex h-[58px] w-[132px] shrink-0 items-center justify-center sm:h-[70px] sm:w-[175px]"><img src="./brand/mishwari-logo.svg" alt="Mishwari" className="h-full w-full object-contain" /></Link>
         <nav aria-label={isArabic ? "التنقل الرئيسي" : "Main navigation"} className="me-auto hidden items-center gap-1 lg:flex">
-          {links.map(([to, label]) => publicLanding ? <Link key={label} to={to} onClick={label === (isArabic ? "الرئيسية" : "Home") ? scrollToTop : label === (isArabic ? "الخدمات" : "Services") ? (event) => scrollToSection(event, "services") : label === (isArabic ? "كيف نعمل" : "How it works") ? (event) => scrollToSection(event, "how-it-works") : undefined} className={cx("rounded-xl px-3 py-2.5 text-[13px] font-semibold transition", to === "/" ? "text-primary" : "text-ink hover:bg-mist")}>{label}</Link> : <NavLink end key={to} to={to} className={({ isActive }) => cx("rounded-xl px-3 py-2.5 text-[13px] font-medium transition", isActive ? "bg-soft text-primary" : "text-muted hover:bg-mist hover:text-ink")}>{label}</NavLink>)}
+          {links.map(([to, label]) => (publicLanding || admin) ? <Link key={label} to={to} onClick={label === (isArabic ? "الرئيسية" : "Home") || label === (isArabic ? "الموقع" : "Website") ? scrollToTop : label === (isArabic ? "الخدمات" : "Services") ? (event) => scrollToSection(event, "services") : label === (isArabic ? "كيف نعمل" : "How it works") ? (event) => scrollToSection(event, "how-it-works") : undefined} className={cx("rounded-xl px-3 py-2.5 text-[13px] font-semibold transition", to === "/" ? "text-primary" : "text-ink hover:bg-mist")}>{label}</Link> : <NavLink end key={to} to={to} className={({ isActive }) => cx("rounded-xl px-3 py-2.5 text-[13px] font-medium transition", isActive ? "bg-soft text-primary" : "text-muted hover:bg-mist hover:text-ink")}>{label}</NavLink>)}
         </nav>
         <div className="ms-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
           <button type="button" onClick={() => setLanguage(language === "ar" ? "en" : "ar")} className="inline-flex items-center gap-1 rounded-xl border border-line px-2.5 py-2 text-xs font-semibold text-ink hover:bg-mist" aria-label={isArabic ? "Switch to English" : "التبديل إلى العربية"}><Languages size={16}/><span>{language === "ar" ? "EN" : "عربي"}</span></button>
@@ -80,7 +80,7 @@ export default function Navbar() {
       </div>
     </header>
     <nav aria-label={isArabic ? "التنقل على الهاتف" : "Mobile navigation"} className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-line bg-surface/95 px-1 pb-[max(env(safe-area-inset-bottom),4px)] shadow-[0_-4px_18px_rgba(20,20,40,0.06)] backdrop-blur lg:hidden">
-      {links.filter(([, label]) => label !== labels.notifications).map(([to, label, Icon]) => publicLanding ? <Link key={label} to={to} onClick={label === (isArabic ? "الرئيسية" : "Home") ? scrollToTop : label === (isArabic ? "الخدمات" : "Services") ? (event) => scrollToSection(event, "services") : label === (isArabic ? "كيف نعمل" : "How it works") ? (event) => scrollToSection(event, "how-it-works") : undefined} className={cx("flex min-w-0 flex-1 flex-col items-center gap-1 px-1 py-2.5 text-[10px]", location.pathname === "/" && to === "/" ? "font-bold text-primary" : "text-muted")}><Icon size={19} strokeWidth={1.8}/><span className="max-w-full truncate">{label}</span></Link> : <NavLink end key={to} to={to} className={({ isActive }) => cx("flex min-w-0 flex-1 flex-col items-center gap-1 px-1 py-2.5 text-[10px]", isActive ? "font-bold text-primary" : "text-muted")}><Icon size={19} strokeWidth={1.8}/><span className="max-w-full truncate">{label}</span></NavLink>)}
+      {links.filter(([, label]) => label !== labels.notifications).map(([to, label, Icon]) => (publicLanding || admin) ? <Link key={label} to={to} onClick={label === (isArabic ? "الرئيسية" : "Home") || label === (isArabic ? "الموقع" : "Website") ? scrollToTop : label === (isArabic ? "الخدمات" : "Services") ? (event) => scrollToSection(event, "services") : label === (isArabic ? "كيف نعمل" : "How it works") ? (event) => scrollToSection(event, "how-it-works") : undefined} className={cx("flex min-w-0 flex-1 flex-col items-center gap-1 px-1 py-2.5 text-[10px]", location.pathname === "/" && to === "/" ? "font-bold text-primary" : "text-muted")}><Icon size={19} strokeWidth={1.8}/><span className="max-w-full truncate">{label}</span></Link> : <NavLink end key={to} to={to} className={({ isActive }) => cx("flex min-w-0 flex-1 flex-col items-center gap-1 px-1 py-2.5 text-[10px]", isActive ? "font-bold text-primary" : "text-muted")}><Icon size={19} strokeWidth={1.8}/><span className="max-w-full truncate">{label}</span></NavLink>)}
     </nav>
   </>;
 }
