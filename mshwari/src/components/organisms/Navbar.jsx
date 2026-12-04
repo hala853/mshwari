@@ -17,7 +17,18 @@ export default function Navbar() {
   const scrollToTop = (event) => {
     event.preventDefault();
     if (location.pathname !== "/") navigate("/");
-    window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    document.documentElement.style.scrollBehavior = "auto";
+    document.body.style.scrollBehavior = "auto";
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    window.scrollTo(0, 0);
+    window.requestAnimationFrame(() => {
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+      window.scrollTo(0, 0);
+      document.documentElement.style.scrollBehavior = "";
+      document.body.style.scrollBehavior = "";
+    });
   };
 
   const scrollToSection = (event, sectionId) => {
