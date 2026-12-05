@@ -9,7 +9,7 @@ import { fmt } from "../constants";
 import { useConversations, useMessages, useSendMessage } from "../hooks/queries";
 import { cx, sub } from "../styles";
 
-const QUICK = ["+ إرسال صورة الفاتورة", "• إرسال رقم الدور"];
+const QUICK = ["• إرسال رقم الدور"];
 const bubbleBase = "max-w-[420px] rounded-2xl px-3.5 py-2.5 text-[14.5px]";
 
 function Bubble({ m }) {
@@ -76,7 +76,7 @@ export default function ChatPage() {
         <Card.Title>{conversations.data?.find((c) => c.id === currentId)?.name ?? "المحادثة"}</Card.Title>
         <div className="flex max-h-[min(52dvh,440px)] min-h-[220px] flex-1 flex-col gap-2.5 overflow-y-auto px-3 py-3 sm:px-5 sm:py-4">
           <QueryBoundary query={messages} height={240}>
-            {(list) => list.map((m) => <div key={m.id} className={cx("flex", m.from === "me" ? "justify-start" : "justify-end")}><Bubble m={m} /></div>)}
+            {(list) => list.map((m) => <div key={m.id} className={cx("bubble-in flex", m.from === "me" ? "justify-start" : "justify-end")}><Bubble m={m} /></div>)}
           </QueryBoundary>
           <div ref={bottom} />
         </div>
@@ -86,7 +86,7 @@ export default function ChatPage() {
         {send.isError && <p role="alert" className="px-6 text-sm text-danger">{send.error.message}</p>}
         {image && <div className="mx-5 mb-2 flex items-center gap-2 text-xs text-[#6857f5]"><img src={image} alt="معاينة المرفق" className="h-12 w-12 rounded-lg object-cover"/>تم إرفاق صورة <button type="button" onClick={()=>setImage("")} className="font-bold">إزالة</button></div>}
         <form onSubmit={submit} className="flex gap-2 px-3 pb-4 pt-3 sm:gap-2.5 sm:px-5 sm:pb-5">
-          <label className="grid shrink-0 cursor-pointer place-items-center rounded-xl border border-line px-3 text-primary" title="إرفاق صورة"><ImagePlus size={19}/><input type="file" accept="image/*" hidden onChange={(e)=>{const file=e.target.files?.[0];if(!file)return;if(file.size>3*1024*1024){alert("حجم الصورة يجب ألا يتجاوز 3MB");return;}const reader=new FileReader();reader.onload=()=>setImage(String(reader.result));reader.readAsDataURL(file);}}/></label>
+          
           <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="اكتب رسالتك الفورية هنا..." />
           <Button type="submit" disabled={send.isPending || (!text.trim() && !image)}><Send size={16} /> إرسال</Button>
         </form>

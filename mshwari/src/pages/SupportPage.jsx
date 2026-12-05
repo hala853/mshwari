@@ -1,25 +1,26 @@
 import { useState } from "react";
 import { LifeBuoy, Send, CheckCircle2 } from "lucide-react";
-import { useAuth } from "../context/AuthContext";
+import { useMyComplaints, useCreateComplaint } from "../hooks/queries";
 import Card from "../components/ui/Card";
 import { useAppearance } from "../context/AppearanceContext";
 
-const KEY = "mishwari_demo_complaints";
-const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } };
 export default function SupportPage() {
-  const { user } = useAuth();
   const { isArabic } = useAppearance();
   const [subject, setSubject] = useState("");
   const [details, setDetails] = useState("");
   const [notice, setNotice] = useState("");
-  const [items, setItems] = useState(() => read().filter(x => x.userId === user?.id));
+  const complaints = useMyComplaints();
+  const create = useCreateComplaint();
+  const items = complaints.data ?? [];
   const submit = e => {
     e.preventDefault();
-    const all = read();
-    const item = { id: `CMP-${Date.now()}`, userId: user.id, userName: `${user.firstName || ""} ${user.lastName || ""}`.trim(), subject: subject.trim(), details: details.trim(), status: "open", createdAt: new Date().toISOString() };
-    localStorage.setItem(KEY, JSON.stringify([item, ...all]));
-    setItems([item, ...items]); setSubject(""); setDetails(""); setNotice(isArabic ? "تم إرسال شكواك بنجاح، وسيتم مراجعتها من فريق الدعم." : "Your complaint was submitted successfully and will be reviewed by support.");
-    setTimeout(() => setNotice(""), 3500);
+    create.mutate({ subject, details }, {
+      onSuccess: () => {
+        setSubject(""); setDetails("");
+        setNotice(isArabic ? "تم إرسال شكواك بنجاح، وسيتم مراجعتها من فريق الدعم." : "Your complaint was submitted successfully and will be reviewed by support.");
+        setTimeout(() => setNotice(""), 3500);
+      },
+    });
   };
   const text = isArabic ? {title:"الشكاوى والدعم",subject:"عنوان الشكوى",subjectPlaceholder:"مثلاً: مشكلة في الطلب",details:"التفاصيل",detailsPlaceholder:"اكتب تفاصيل المشكلة...",send:"إرسال الشكوى",sent:"تم إرسال شكواك بنجاح، وسيتم مراجعتها من فريق الدعم.",previous:"شكاواي السابقة",resolved:"تمت المعالجة",review:"قيد المراجعة",empty:"لم ترسل أي شكوى حتى الآن."} : {title:"Complaints and support",subject:"Complaint title",subjectPlaceholder:"For example: issue with an order",details:"Details",detailsPlaceholder:"Describe the issue...",send:"Submit complaint",sent:"Your complaint was submitted successfully and will be reviewed by support.",previous:"My previous complaints",resolved:"Resolved",review:"Under review",empty:"You have not submitted any complaints yet."};
 
@@ -28,8 +29,9 @@ export default function SupportPage() {
       <form onSubmit={submit} className="space-y-4">
         <label className="block text-sm font-bold">{text.subject}<input required maxLength={90} value={subject} onChange={e=>setSubject(e.target.value)} className="auth-input mt-2" placeholder={text.subjectPlaceholder}/></label>
         <label className="block text-sm font-bold">{text.details}<textarea required minLength={8} maxLength={1200} rows={5} value={details} onChange={e=>setDetails(e.target.value)} className="auth-input mt-2 resize-y" placeholder={text.detailsPlaceholder}/></label>
+        {create.isError && <p role="alert" className="rounded-xl bg-pink-50 p-3 text-sm text-danger">{create.error.message}</p>}
         {notice && <p role="status" className="rounded-xl bg-lime-100 p-3 text-sm text-green-800">✓ {notice}</p>}
-        <button className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-bold text-white"><Send size={17}/> {text.send}</button>
+        <button disabled={create.isPending} className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-bold text-white disabled:opacity-60"><Send size={17}/> {text.send}</button>
       </form>
     </Card.Body></Card>
     <Card><Card.Title>{text.previous}</Card.Title><Card.Body className="space-y-3">

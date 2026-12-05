@@ -1,9 +1,13 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Check, Sparkles } from "lucide-react";
 import { SERVICES } from "../constants";
 import { useAuth } from "../context/AuthContext";
 import MapIllustration from "../components/MapIllustration";
 import { useAppearance } from "../context/AppearanceContext";
+
+// تُعرض حركة الدخول عند أول زيارة للرئيسية فقط، وليس كل مرة يعود إليها المستخدم.
+let introPlayed = false;
 
 const serviceArt = {
   ar: [
@@ -23,6 +27,8 @@ const serviceArt = {
 export default function HomePage() {
   const { isLoggedIn, role } = useAuth();
   const { isArabic } = useAppearance();
+  const [intro] = useState(() => !introPlayed);
+  useEffect(() => { introPlayed = true; }, []);
   const target = isLoggedIn ? role === "captain" ? "/captain/jobs" : role === "admin" ? "/admin" : "/client/request" : "/auth";
   const text = isArabic ? {
     eyebrow: "مشواري معك بكل خطوة", title1: "مشوارك، على ", title2: "كيفك", intro: "أنجز مهامك اليومية ومشاويرك بسهولة وأمان، واستمتع بخدمات مشواري المتنوعة.", start: "ابدأ رحلتك", progress: "أنجزت 3 مهام، بقي مهمة واحدة", progress2: "لمشوار مجاني", completed: "3/4 مهام مكتملة", safety: "مشوارك بأمان", kicker: "كيف نعمل؟", bottomTitle: "ثلاث خطوات، ومهمتك صارت علينا", bottomText: "اختار الخدمة، أكد طلبك، وخلي كباتن مشواري يهتموا بالباقي.", discover: "اكتشف خدماتنا", steps: [["01","اختار الخدمة","حدد الخدمة المناسبة إلك"],["02","أكد طلبك","تابع طلبك بكل سهولة"],["03","استلم وادفع","الدفع بعد انتهاء الخدمة"]]
@@ -30,7 +36,7 @@ export default function HomePage() {
     eyebrow: "Mishwari is with you every step", title1: "Your trip, ", title2: "your way", intro: "Complete your daily tasks and trips easily and safely with Mishwari's services.", start: "Start your journey", progress: "You completed 3 tasks, with one left", progress2: "for a free trip", completed: "3/4 tasks completed", safety: "Safe trips", kicker: "How it works", bottomTitle: "Three steps, and we handle the task", bottomText: "Choose a service, confirm your request, and let a Mishwari captain handle the rest.", discover: "Explore our services", steps: [["01","Choose a service","Pick the service that suits you"],["02","Confirm your request","Track your request easily"],["03","Receive and pay","Pay after the service is completed"]]
   };
 
-  return <div dir={isArabic ? "rtl" : "ltr"} className="home-showcase">
+  return <div dir={isArabic ? "rtl" : "ltr"} className={`home-showcase${intro ? " is-intro" : ""}`}>
     <section className="home-hero">
       <div className="home-hero-waves"/><div className="home-hero-glow"/>
       <div className="home-hero-copy">

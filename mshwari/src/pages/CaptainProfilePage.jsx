@@ -7,10 +7,11 @@ import FormField from "../components/molecules/FormField";
 import QueryBoundary from "../components/molecules/QueryBoundary";
 import Card from "../components/ui/Card";
 import { SERVICES, fullName, initialsOf } from "../constants";
-import { useCaptainProfile, useUpdateCaptainSettings, useOrderHistory } from "../hooks/queries";
+import { useCaptainProfile, useUpdateCaptainSettings, useOrderHistory, useServiceCatalog } from "../hooks/queries";
 import { cx, listItem, okText, splitSide, stack, sub } from "../styles";
 
 function Settings({ profile }) {
+  const { data: catalog = SERVICES } = useServiceCatalog();
   const [services, setServices] = useState(profile.services);
   const [avgArrival, setAvgArrival] = useState(profile.avgArrival);
   const [vehicleType, setVehicleType] = useState(profile.vehicleType || "سيارة");
@@ -30,7 +31,7 @@ function Settings({ profile }) {
       <Card.Body className={stack}>
         <FormField label="الخدمات التي أجيدها وأستقبل طلباتها">
           <div className="flex flex-wrap gap-2">
-            {SERVICES.map((s) => {
+            {catalog.map((s) => {
               const on = services.includes(s.id);
               return (
                 <button key={s.id} type="button" onClick={() => toggle(s.id)}

@@ -14,7 +14,7 @@ export default function JobBoardPage() {
     <>
       <div className="mb-5 flex items-center gap-2.5 rounded-2xl bg-accent px-4.5 py-3 font-extrabold">
         <span className="size-2.5 rounded-full bg-green-600 shadow-[0_0_0_4px_rgba(22,163,74,.25)]" />
-        الحساب متصل ونشط الآن{query.data && ` • يوجد ${query.data.length} طلبات قريبة في نطاق 3 كم`}
+        الحساب متصل ونشط الآن{query.data && ` • يوجد ${query.data.length} عروض بانتظار ردك`}
       </div>
       <QueryBoundary query={query} height={300}>
         {(jobs) => (

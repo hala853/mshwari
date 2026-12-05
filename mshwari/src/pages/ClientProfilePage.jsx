@@ -42,20 +42,12 @@ export default function ClientProfilePage() {
           </section>
 
           <section className="client-profile-stats">
-            {statCards.map(({key,label,icon:Icon,tone}) => <article key={key} className={`client-stat-card ${tone}`}><span className="client-stat-icon"><Icon size={22}/></span><div><strong>{p[key] ?? 0}</strong><small>{label}</small></div></article>)}
-            <article className="client-stat-card violet"><span className="client-stat-icon"><Star size={22}/></span><div><strong>{p.loyaltyProgress ?? 0}/{p.freeAfter ?? 4}</strong><small>تقدمك نحو المكافأة</small></div></article>
+            {statCards.filter((c) => c.key === "completedTrips").map(({key,label,icon:Icon,tone}) => <article key={key} className={`client-stat-card ${tone}`}><span className="client-stat-icon"><Icon size={22}/></span><div><strong>{p[key] ?? 0}</strong><small>{label}</small></div></article>)}
+            
           </section>
 
           <section className="client-profile-content-grid">
-            <Card className="client-loyalty-card">
-              <Card.Body className="client-loyalty-body">
-                <div className="client-loyalty-top"><span><Crown size={17}/> بطاقة الولاء</span><Badge tone="success">مستمرة</Badge></div>
-                <h3>مشوارك القادم أقرب للمجاني!</h3><p>أنجزي {p.freeAfter ?? 4} مشاوير مكتملة لتحصلي على مشوار مجاني.</p>
-                <div className="client-loyalty-progress"><div style={{width:`${Math.min(100,((p.loyaltyProgress||0)/(p.freeAfter||4))*100)}%`}}/></div>
-                <div className="client-loyalty-foot"><span>{p.loyaltyProgress ?? 0} مشاوير مكتملة</span><b>{Math.max(0,(p.freeAfter||4)-(p.loyaltyProgress||0))} متبقية</b></div>
-                <div className="client-loyalty-ticket"><Ticket size={30}/><div><b>{p.freeRides ?? 0} مشوار مجاني متاح</b><small>يظهر رصيدك عند تأكيد الطلب القادم</small></div></div>
-              </Card.Body>
-            </Card>
+            
 
             <Card className="client-address-card">
               <Card.Title icon={MapPin} aside={<span className="client-section-count">{p.addresses?.length || 0}</span>}>عناويني المحفوظة</Card.Title>
