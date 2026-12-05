@@ -3,7 +3,7 @@
 واجهة React + Vite مربوطة بـ API الباك (بدون بيانات تجريبية).
 
 ## التشغيل
-1. شغّلي الباك على `http://localhost:3000`
+1. بـ Terminal أول: `node backend/server.js` (الباك على `http://localhost:3000`)
 2. `npm install`
 3. `npm run dev` ثم افتحي `http://localhost:5173`
 
@@ -18,3 +18,8 @@
 
 ## غير مربوط
 مسارات `/assistant-service` (Placeholder) و `PATCH/DELETE /assignment/{id}` (غير مكتملة بالباك).
+
+## الباك المحلي (`backend/server.js`)
+باك مكتوب حسب ملف روابط الـ API، يحفظ البيانات في `backend/db.json`. مخصص للتجربة المحلية، وليس باك الفريق الأصلي.
+
+حساب الأدمن التجريبي: `admin@mishwari.com` / `admin123`
