@@ -1,5 +1,5 @@
 import axios from "axios";
-import { API_BASE_URL, USE_MOCK } from "./config";
+import { API_BASE_URL } from "./config";
 
 let accessToken = null;
 
@@ -32,27 +32,8 @@ apiClient.interceptors.response.use(
   }
 );
 
-/**
- * طبقة طلبات موحدة. جميع الاتصالات الحقيقية تتم عبر Axios و async/await.
- * بيانات mock للعرض فقط، ولا تنفذ عمليات كتابة وهمية.
- */
-export async function request(path, { method = "GET", body, mock, params } = {}) {
-  if (USE_MOCK) {
-    if (method !== "GET" && mock === undefined) {
-      throw new Error("هذه الميزة تحتاج إلى ربط واجهة API الحقيقية أولاً.");
-    }
-    const value = typeof mock === "function" ? mock(body) : mock;
-    return value === undefined ? null : structuredClone(value);
-  }
-
-  const isForm = typeof FormData !== "undefined" && body instanceof FormData;
-  const response = await apiClient.request({
-    url: path,
-    method,
-    params,
-    data: body,
-    headers: isForm ? { "Content-Type": undefined } : undefined,
-  });
-
+// طبقة طلبات موحدة، كل البيانات من الباك
+export async function request(path, { method = "GET", body, params } = {}) {
+  const response = await apiClient.request({ url: path, method, params, data: body });
   return response.status === 204 ? null : response.data;
 }

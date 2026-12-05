@@ -1,4 +1,4 @@
-// الربط الحقيقي مع الباك. المسارات مأخوذة من ملف روابط الـ API.
+// الربط مع الباك. المسارات مأخوذة من ملف روابط الـ API.
 import { request } from "./client";
 import * as A from "./adapters";
 
@@ -7,7 +7,6 @@ const list = async (path) => A.toList(await request(path));
 const post = (path, body) => request(path, { method: "POST", body });
 const patch = (path, body) => request(path, { method: "PATCH", body });
 const remove = (path) => request(path, { method: "DELETE" });
-const unsupported = (name) => async () => { throw new Error(`${name} غير متوفر بالباك حالياً.`); };
 const me = async () => A.toUser(await get("/users/me"));
 const optional = async (promise, fallback) => { try { return await promise; } catch (e) { if (e.status === 404) return fallback; throw e; } };
 
@@ -35,30 +34,11 @@ export const createOrder = async (draft) => {
   if (!draft.addressId) throw new Error("اختاري عنوان التنفيذ.");
   return post("/orders", A.toOrderBody({ addressId: Number(draft.addressId) || draft.addressId, serviceId: service.id, details: draft.details.trim() }));
 };
-const DONE = ["completed", "cancelled", "canceled"];
-export const getActiveOrder = async () => {
-  const order = (await list("/orders")).find((o) => !DONE.includes(A.toStatus(o.status)));
-  if (!order) return null;
-  const pending = A.toStatus(order.status) === "pending";
-  return { ...order, address: order.address?.address ?? order.address?.title, captain: null, canCancel: pending, stages: ["بانتظار قبول أحد الكباتن", "تنفيذ الطلب", "تم التسليم"], current: pending ? 0 : 1 };
-};
-export const getOrderHistory = async () => (await list("/orders"))
-  .filter((o) => DONE.includes(A.toStatus(o.status)))
-  .map((o) => ({ id: o.id, title: A.orderTitle(o), meta: A.toDate(o.createdAt), price: Number(o.totalPrice ?? o.total ?? 0), status: A.toStatus(o.status), rating: null }));
-export const updateOrderStatus = (id, status) => {
-  if (status !== "cancelled") return unsupported("تحديث مراحل المهمة")();
-  return remove(`/orders/${id}`);
-};
-
 // ---------- الملفات الشخصية ----------
-export const getClientProfile = async () => {
-  const [user, addresses, orders] = await Promise.all([me(), getUserAddresses(), list("/orders")]);
-  return { ...user, addresses, completedTrips: orders.filter((o) => A.toStatus(o.status) === "completed").length, freeRides: 0, loyaltyProgress: 0, freeAfter: 4 };
-};
 export const getCaptainProfile = async () => {
   const [user, profile] = await Promise.all([me(), optional(get("/assintant/me"), null)]);
   const services = (profile?.services ?? profile?.specialties ?? []).map((s) => s.serviceId ?? s.service?.id ?? s.id ?? s);
-  return { ...user, ...profile, isNew: !profile, services, avgArrival: "10-15", docs: [], trips: profile?.completedTrips ?? 0, rating: profile?.rating ?? "—", verified: A.toStatus(profile?.status) === "approved" };
+  return { ...user, ...profile, isNew: !profile, services, verified: A.toStatus(profile?.status) === "approved" };
 };
 export const updateCaptainSettings = async (settings) => {
   const existing = await optional(get("/assintant/me"), null);
@@ -82,10 +62,7 @@ export const getMessages = async (id) => {
   const [user, messages] = await Promise.all([me(), list(`/message/conversation/${id}`)]);
   return messages.map((m) => ({ id: m.id, text: m.content ?? m.text, from: (m.senderId ?? m.sender?.id) === user.id ? "me" : "them", time: m.createdAt ? new Date(m.createdAt).toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" }) : "" }));
 };
-export const sendMessage = (payload) => {
-  if (payload.image) return unsupported("إرسال الصور (شكل المرفق غير معروف)")();
-  return post("/message", A.toMessageBody(payload));
-};
+export const sendMessage = (payload) => post("/message", A.toMessageBody(payload));
 
 // ---------- الإشعارات ----------
 export const getNotifications = async () => (await list("/notification")).map((n) => ({ id: n.id, kind: "alert", title: n.title ?? "إشعار", body: n.message ?? n.body ?? n.content, read: Boolean(n.isRead ?? n.read), time: A.toDate(n.createdAt) }));
@@ -96,13 +73,68 @@ const toComplaint = (c) => ({ ...c, subject: c.subject ?? c.title, details: c.de
 export const getComplaints = async () => (await list("/complaint")).map(toComplaint);
 export const createComplaint = (form) => post("/complaint", A.toComplaintBody(form));
 
-// ---------- الإدارة ----------
-export const getAdminUsers = async () => (await list("/users")).map(A.toUser);
-export const getAdminCaptains = () => list("/assintant");
-export const getAdminComplaints = async () => (await list("/complaint/all")).map(toComplaint);
+// ---------- باقي مسارات ملف الروابط ----------
+export const updateUser = ({ id, ...body }) => patch(`/users/${id}`, body);
+export const createUser = (body) => post("/users", body);
+export const getUser = (id) => get(`/users/${id}`);
+export const disableUser = (id) => remove(`/users/${id}`);
+
+export const getAddress = (id) => get(`/address/${id}`);
+export const getService = (id) => get(`/services/${id}`);
+export const getRawServices = () => list("/services");
+export const createService = (body) => post("/services", body);
+export const updateService = ({ id, ...body }) => patch(`/services/${id}`, body);
+export const deleteService = (id) => remove(`/services/${id}`);
+
+export const getOrders = () => list("/orders");
+export const getOrder = (id) => get(`/orders/${id}`);
+export const updateOrder = ({ id, ...body }) => patch(`/orders/${id}`, body);
+export const cancelOrder = (id) => remove(`/orders/${id}`);
+
+export const getPayments = () => list("/payments");
+export const getPayment = (id) => get(`/payments/${id}`);
+export const createPayment = (body) => post("/payments", body);
+export const updatePayment = ({ id, ...body }) => patch(`/payments/${id}`, body);
+export const deletePayment = (id) => remove(`/payments/${id}`);
+
+export const getCaptains = () => list("/assintant");
+export const getCaptain = (id) => get(`/assintant/${id}`);
+export const updateCaptain = ({ id, ...body }) => patch(`/assintant/${id}`, body);
+export const disableCaptain = (id) => remove(`/assintant/${id}`);
 export const approveCaptain = (id) => patch(`/assintant/${id}/approve`);
 export const rejectCaptain = (id) => patch(`/assintant/${id}/reject`);
-export const resolveComplaint = (id) => patch(`/complaint/${id}`, A.toComplaintUpdate({ status: "resolved" }));
 
-export const rateOrder = unsupported("التقييم");
-export const submitInvoice = unsupported("رفع الفاتورة");
+export const rejectJob = (id) => patch(`/assignment/${id}/reject`);
+export const getAssignments = () => list("/assignment");
+export const getAssignment = (id) => get(`/assignment/${id}`);
+export const createAssignment = (body) => post("/assignment", body);
+
+export const getConversation = (id) => get(`/conversation/${id}`);
+export const getMessage = (id) => get(`/message/${id}`);
+
+export const getNotification = (id) => get(`/notification/${id}`);
+export const markRead = (id) => patch(`/notification/${id}/read`);
+export const updateNotification = ({ id, ...body }) => patch(`/notification/${id}`, body);
+export const deleteNotification = (id) => remove(`/notification/${id}`);
+
+export const getComplaint = (id) => get(`/complaint/${id}`);
+export const getAllComplaints = () => list("/complaint/all");
+export const updateComplaint = ({ id, ...body }) => patch(`/complaint/${id}`, body);
+export const deleteComplaint = (id) => remove(`/complaint/${id}`);
+
+export const getSettings = () => get("/system-setting");
+export const createSettings = (body) => post("/system-setting", body);
+export const updateSettings = (body) => patch("/system-setting", body);
+export const deleteSettings = (id) => remove(`/system-setting/${id}`);
+
+export const getRoles = () => list("/roles");
+export const getRole = (id) => get(`/roles/${id}`);
+export const createRole = (body) => post("/roles", body);
+export const updateRole = ({ id, ...body }) => patch(`/roles/${id}`, body);
+export const deleteRole = (id) => remove(`/roles/${id}`);
+
+export const getUserRoles = () => list("/user-role");
+export const getUserRole = ({ userId, roleId }) => get(`/user-role/${userId}/${roleId}`);
+export const grantRole = (body) => post("/user-role", body);
+export const revokeRole = ({ userId, roleId }) => remove(`/user-role/${userId}/${roleId}`);
+export const getUsers = async () => (await list("/users")).map(A.toUser);

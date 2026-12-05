@@ -40,7 +40,6 @@ export default function HomePage() {
         <div className="home-hero-actions"><Link to={target} className="home-primary-action">{text.start} <ArrowLeft size={18}/></Link></div>
       </div>
       <div className="home-map-wrap"><MapIllustration className="home-map-art"/><span className="map-float-badge">✦ {text.safety}</span></div>
-      <div className="home-progress-card"><div className="progress-copy"><strong>{text.progress}<br/> {text.progress2}</strong><div className="progress-track"><i/><i/><i/><i/></div><span>{text.completed}</span></div><div className="progress-ring"><b>3<small>/4</small></b></div></div>
       <div id="services" className="home-service-grid">{serviceArt[isArabic ? "ar" : "en"].map((item,index)=>{const service=SERVICES[index];return <Link key={item.title} to={target} state={{service:service?.id}} className={`home-service-card service-${index}`}><div className="service-card-copy"><h3>{item.title}</h3><p>{item.desc}</p></div><span className="service-3d-emoji" aria-hidden="true">{item.emoji}</span></Link>})}</div>
     </section>
     <section id="how-it-works" className="home-bottom-row"><div><span className="home-section-kicker">{text.kicker}</span><h2>{text.bottomTitle}</h2><p>{text.bottomText}</p></div><Link to={target} className="home-bottom-link">{text.discover} <ArrowLeft size={17}/></Link></section>

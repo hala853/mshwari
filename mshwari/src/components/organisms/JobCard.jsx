@@ -3,7 +3,7 @@ import Button from "../atoms/Button";
 import { fmt } from "../../constants";
 import { muted } from "../../styles";
 
-export default function JobCard({ job, price, onPriceChange, onSend, sending, sent }) {
+export default function JobCard({ job, price, onPriceChange, onSend, onReject, sending, sent }) {
   return (
     <article className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-[0_6px_24px_rgba(41,42,50,.06)]">
       <div className="flex items-center justify-between">
@@ -19,6 +19,7 @@ export default function JobCard({ job, price, onPriceChange, onSend, sending, se
       <Button block disabled={sending || sent} onClick={onSend}>
         {sent ? "تم قبول الطلب ✓" : sending ? "جارٍ القبول..." : "قبول الطلب"}
       </Button>
+      <Button block variant="soft" disabled={sent} onClick={onReject}>رفض</Button>
     </article>
   );
 }

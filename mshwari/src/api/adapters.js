@@ -9,7 +9,6 @@ export const toOrderBody = ({ addressId, serviceId, details }) => ({ addressId, 
 export const toCaptainBody = ({ services, vehicleType, vehicleModel, plateNumber }) => ({ serviceIds: services, vehicleType, vehicleModel, plateNumber });
 export const toMessageBody = ({ id, text }) => ({ conversationId: id, content: text });
 export const toComplaintBody = ({ subject, details }) => ({ subject, description: details });
-export const toComplaintUpdate = ({ status }) => ({ status: status === "resolved" ? "RESOLVED" : "PENDING" });
 
 // ---------- من الباك إلى الواجهة ----------
 export const toList = (data) => (Array.isArray(data) ? data : data?.data ?? data?.items ?? []);

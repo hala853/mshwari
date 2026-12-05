@@ -3,9 +3,10 @@ import { setAccessToken } from "../api/client";
 import { useQueryClient } from "@tanstack/react-query";
 
 const AuthContext = createContext(null);
-const SESSION_KEY = import.meta.env.VITE_API_BASE_URL ? "mishwari_session" : "mishwari_demo_session";
+// الجلسة (توكن الباك) بتضل لحد ما ينسكر التبويب
+const SESSION_KEY = "mishwari_session";
 function readSession() {
-  try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); }
+  try { return JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null"); }
   catch { return null; }
 }
 // استرجاع التوكن بعد تحديث الصفحة
@@ -22,13 +23,13 @@ export function AuthProvider({ children }) {
     login: (next) => {
       queryClient.clear();
       setAccessToken(next.token);
-      localStorage.setItem(SESSION_KEY, JSON.stringify(next));
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(next));
       setSession(next);
     },
     logout: () => {
       queryClient.clear();
       setAccessToken(null);
-      localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
       setSession(null);
     },
   }), [session, queryClient]);

@@ -1,13 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
 const AppearanceContext = createContext(null);
-const LANGUAGE_KEY = "mishwari_language";
-
 function getInitialLanguage() {
-  try {
-    const saved = localStorage.getItem(LANGUAGE_KEY);
-    if (saved === "ar" || saved === "en") return saved;
-  } catch {}
   const browserLanguage = navigator.language || navigator.languages?.[0] || "ar";
   return browserLanguage.toLowerCase().startsWith("ar") ? "ar" : "en";
 }
@@ -19,7 +13,6 @@ export function AppearanceProvider({ children }) {
     const root = document.documentElement;
     root.lang = language;
     root.dir = language === "ar" ? "rtl" : "ltr";
-    try { localStorage.setItem(LANGUAGE_KEY, language); } catch {}
   }, [language]);
 
   useEffect(() => {
