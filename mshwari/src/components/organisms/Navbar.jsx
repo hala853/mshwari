@@ -65,7 +65,7 @@ export default function Navbar() {
   return <>
     <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur-xl">
       <div className="mx-auto flex h-[70px] max-w-6xl items-center gap-2 px-3 sm:h-[82px] sm:gap-4 sm:px-5">
-        <Link to="/" aria-label="Mishwari home" className="flex h-[58px] w-[96px] shrink-0 items-center justify-center sm:h-[70px] sm:w-[175px]"><img src="./brand/mishwari-logo.svg" alt="Mishwari" className="h-full w-full object-contain" /></Link>
+        <Link to="/" aria-label="Mishwari home" className="flex w-[clamp(96px,27vw,170px)] shrink-0 items-center justify-center"><img src="./brand/mishwari-logo-nav.svg" alt="Mishwari" className="h-auto w-full" /></Link>
         <nav aria-label={isArabic ? "التنقل الرئيسي" : "Main navigation"} className="me-auto hidden items-center gap-1 lg:flex">
           {links.map(([to, label]) => (publicLanding || admin) ? <Link key={label} to={to} onClick={label === (isArabic ? "الرئيسية" : "Home") || label === (isArabic ? "الموقع" : "Website") ? scrollToTop : label === (isArabic ? "الخدمات" : "Services") ? (event) => scrollToSection(event, "services") : label === (isArabic ? "كيف نعمل" : "How it works") ? (event) => scrollToSection(event, "how-it-works") : undefined} className={cx("rounded-xl px-3 py-2.5 text-[13px] font-semibold transition", to === "/" ? "text-primary" : "text-ink hover:bg-mist")}>{label}</Link> : <NavLink end key={to} to={to} className={({ isActive }) => cx("rounded-xl px-3 py-2.5 text-[13px] font-medium transition", isActive ? "bg-soft text-primary" : "text-muted hover:bg-mist hover:text-ink")}>{label}</NavLink>)}
         </nav>
@@ -74,7 +74,7 @@ export default function Navbar() {
           <Link to="/notifications" aria-label={labels.notifications} className="relative rounded-xl p-2 text-muted hover:bg-mist"><Bell size={19}/>{unreadCount > 0 && <span className="absolute -end-1 -top-1 grid min-w-4 place-items-center rounded-full bg-danger px-1 text-[10px] text-white">{unreadCount}</span>}</Link>
           {isLoggedIn ? <>
             <button onClick={() => navigate(admin ? "/admin" : captain ? "/captain/profile" : "/client/profile")} className="max-w-[72px] sm:max-w-[110px] truncate rounded-xl bg-soft px-2 sm:px-3 py-2.5 text-xs font-bold text-primary">{user?.firstName || labels.account}</button>
-            <button aria-label={isArabic ? "تسجيل الخروج" : "Sign out"} onClick={() => { logout(); navigate("/"); }} className="inline-flex items-center gap-1.5 rounded-xl border border-line px-2.5 py-2 text-xs font-bold text-danger hover:bg-mist"><LogOut size={16}/><span className="max-[359px]:hidden">{isArabic ? "خروج" : "Sign out"}</span></button>
+            <button aria-label={isArabic ? "تسجيل الخروج" : "Sign out"} onClick={() => { logout(); navigate("/"); }} className="inline-flex items-center gap-1.5 rounded-xl border border-line px-2.5 py-2 text-xs font-semibold text-muted hover:bg-soft hover:text-primary"><LogOut size={16}/><span className="max-[359px]:hidden">{isArabic ? "خروج" : "Sign out"}</span></button>
           </> : <Link to="/auth" className="rounded-xl bg-primary px-3 py-3 text-xs font-bold text-white transition hover:brightness-95 sm:px-4">{labels.login}</Link>}
         </div>
       </div>
