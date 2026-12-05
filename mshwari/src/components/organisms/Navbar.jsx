@@ -74,7 +74,7 @@ export default function Navbar() {
           <Link to="/notifications" aria-label={labels.notifications} className="relative rounded-xl p-2 text-muted hover:bg-mist"><Bell size={19}/>{unreadCount > 0 && <span className="absolute -end-1 -top-1 grid min-w-4 place-items-center rounded-full bg-danger px-1 text-[10px] text-white">{unreadCount}</span>}</Link>
           {isLoggedIn ? <>
             <button onClick={() => navigate(admin ? "/admin" : captain ? "/captain/profile" : "/client/profile")} className="max-w-[110px] truncate rounded-xl bg-soft px-3 py-2.5 text-xs font-bold text-primary">{user?.firstName || labels.account}</button>
-            <button aria-label={isArabic ? "تسجيل الخروج" : "Sign out"} onClick={() => { logout(); navigate("/"); }} className="rounded-xl p-2 text-muted hover:bg-mist"><LogOut size={18}/></button>
+            <button aria-label={isArabic ? "تسجيل الخروج" : "Sign out"} onClick={() => { logout(); navigate("/"); }} className="inline-flex items-center gap-1.5 rounded-xl border border-line px-2.5 py-2 text-xs font-bold text-danger hover:bg-mist"><LogOut size={16}/><span>{isArabic ? "خروج" : "Sign out"}</span></button>
           </> : <Link to="/auth" className="rounded-xl bg-primary px-3 py-3 text-xs font-bold text-white transition hover:brightness-95 sm:px-4">{labels.login}</Link>}
         </div>
       </div>
