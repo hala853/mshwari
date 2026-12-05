@@ -5,9 +5,8 @@ import { useAuth } from "../context/AuthContext";
 import { cx, errorText } from "../styles";
 import MapIllustration from "../components/MapIllustration";
 import { useAppearance } from "../context/AppearanceContext";
+import { useLogin, useRegister } from "../hooks/queries";
 
-const USERS_KEY = "mishwari_demo_users";
-const readUsers = () => { try { const list = JSON.parse(localStorage.getItem(USERS_KEY) || "[]"); if (!list.some((u) => u.role === "admin")) { list.push({ id: "local-admin", username: "admin", firstName: "مدير", lastName: "النظام", email: "admin@mishwari.local", phone: "0000000000", password: "admin123", role: "admin", verified: true, createdAt: new Date().toISOString() }); localStorage.setItem(USERS_KEY, JSON.stringify(list)); } return list; } catch { return []; } };
 
 export default function AuthPage() {
   const navigate = useNavigate();
@@ -24,30 +23,31 @@ export default function AuthPage() {
   const [confirm, setConfirm] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const loginMutation = useLogin();
+  const registerMutation = useRegister();
+  const pending = loginMutation.isPending || registerMutation.isPending;
   const isRegister = mode === "register";
 
+  const goHome = (account) => navigate(account.role === "admin" ? "/admin" : account.role === "captain" ? "/captain/jobs" : "/client/profile", { replace: true });
   const submit = (event) => {
     event.preventDefault(); setError("");
-    const users = readUsers();
     if (!isRegister) {
-      const account = users.find((u) => (u.username || "").toLowerCase() === username.trim().toLowerCase() && u.password === password);
-      if (!account) { setError("اسم المستخدم أو كلمة المرور غير صحيحة."); return; }
-      login({ token: `local-${account.id}`, user: account });
-      navigate(account.role === "admin" ? "/admin" : account.role === "captain" ? "/captain/jobs" : "/client/profile", { replace: true });
+      loginMutation.mutate({ username, password }, {
+        onSuccess: (session) => { login(session); goHome(session.user); },
+        onError: (e) => setError(e.message),
+      });
       return;
     }
     if (!firstName.trim() || !lastName.trim() || !email.trim() || !phone.trim() || !password) { setError("يرجى تعبئة جميع الحقول."); return; }
+    if (!username.trim()) { setError("اختاري اسم مستخدم للدخول به لاحقاً."); return; }
     if (!/^\S+@\S+\.\S+$/.test(email)) { setError("أدخلي بريداً إلكترونياً صحيحاً."); return; }
     if (!/^\+?[0-9]{8,15}$/.test(phone.replace(/[\s-]/g, ""))) { setError("تحققي من رقم الهاتف."); return; }
     if (password.length < 6) { setError("كلمة المرور يجب ألا تقل عن 6 أحرف."); return; }
     if (password !== confirm) { setError("كلمتا المرور غير متطابقتين."); return; }
-    if (users.some((u) => u.email?.toLowerCase() === email.trim().toLowerCase() || u.phone === phone.trim())) { setError("البريد الإلكتروني أو رقم الهاتف مسجل مسبقاً."); return; }
-    const baseUsername = email.trim().split("@")[0].replace(/[^a-zA-Z0-9._-]/g, "") || `user${Date.now()}`;
-    let generatedUsername = baseUsername; let suffix = 1; while (users.some((u) => u.username?.toLowerCase() === generatedUsername.toLowerCase())) generatedUsername = `${baseUsername}${suffix++}`;
-    const account = { id: `user-${Date.now()}`, username: generatedUsername, firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim(), phone: phone.trim(), password, role, verified: false, createdAt: new Date().toISOString(), image: "" };
-    users.push(account); localStorage.setItem(USERS_KEY, JSON.stringify(users));
-    login({ token: `local-${account.id}`, user: account });
-    navigate(role === "captain" ? "/captain/profile" : "/client/profile", { replace: true });
+    registerMutation.mutate({ username: username.trim(), firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim(), phone: phone.trim(), password, role }, {
+      onSuccess: (session) => { login(session); navigate(role === "captain" ? "/captain/profile" : "/client/profile", { replace: true }); },
+      onError: (e) => setError(e.message),
+    });
   };
 
   const text = isArabic ? {
@@ -75,15 +75,15 @@ export default function AuthPage() {
         <form onSubmit={submit} className="auth-form-fields">
           {isRegister && <div className="auth-name-row"><input required value={firstName} onChange={e=>setFirstName(e.target.value)} placeholder={text.firstName} className="auth-input"/><input required value={lastName} onChange={e=>setLastName(e.target.value)} placeholder={text.lastName} className="auth-input"/></div>}
           {!isRegister && <label className="auth-field-label">{text.username}<input required value={username} onChange={e=>setUsername(e.target.value)} placeholder={text.usernamePlaceholder} autoComplete="username" className="auth-input"/></label>}
-          {isRegister && <><input required type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder={text.email} className="auth-input"/><input required value={phone} onChange={e=>setPhone(e.target.value)} placeholder={text.phone} inputMode="tel" className="auth-input"/></>}
+          {isRegister && <><input required value={username} onChange={e=>setUsername(e.target.value)} placeholder={text.username} autoComplete="username" dir="ltr" className="auth-input"/><input required type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder={text.email} className="auth-input"/><input required value={phone} onChange={e=>setPhone(e.target.value)} placeholder={text.phone} inputMode="tel" className="auth-input"/></>}
           <div className="auth-password-wrap"><input required type={showPassword?"text":"password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder={text.password} autoComplete={isRegister?"new-password":"current-password"} className="auth-input"/><button type="button" onClick={()=>setShowPassword(!showPassword)} aria-label={text.password}>{showPassword?<EyeOff size={18}/>:<Eye size={18}/>}</button></div>
           {isRegister && <input required type="password" value={confirm} onChange={e=>setConfirm(e.target.value)} placeholder={text.confirm} className="auth-input"/>}
           {error && <p role="alert" className={errorText}>{error}</p>}
-          <button className="auth-submit">{isRegister?text.submitRegister:text.submitLogin}<ArrowRight size={19}/></button>
+          <button className="auth-submit" disabled={pending}>{pending ? "..." : isRegister?text.submitRegister:text.submitLogin}<ArrowRight size={19}/></button>
         </form>
         <div className="auth-switch-copy">{isRegister?text.hasAccount:text.noAccount} <button type="button" onClick={()=>{setMode(isRegister?"login":"register");setError("");}}>{isRegister?text.login:text.register}</button></div>
-        {!isRegister && <div className="auth-demo-hint"><b>{text.demo}</b><span>admin / admin123</span></div>}
-        <p className="auth-local-note"><ShieldCheck size={14}/> {text.local}</p>
+        
+        
       </div>
     </section>
   </div>;

@@ -1,5 +1,5 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import * as api from "../api/services";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import * as api from "../api/real";
 
 // مفاتيح الكاش مركزية لتسهيل invalidateQueries
 export const keys = {
@@ -11,7 +11,6 @@ export const keys = {
   captainProfile: ["captain-profile"],
   history: ["orders", "history"],
   activeOrder: ["orders", "active"],
-  quote: (params) => ["quote", params],
   nearby: ["nearby-captains"],
   jobs: ["captain", "jobs"],
   activeTask: ["captain", "active-task"],
@@ -20,9 +19,6 @@ export const keys = {
 // ---------- قراءة (useQuery) ----------
 export const useHomeStats = () => useQuery({ queryKey: keys.homeStats, queryFn: api.getHomeStats });
 export const useNearbyCaptains = () => useQuery({ queryKey: keys.nearby, queryFn: api.getNearbyCaptains });
-export const useQuote = (params) =>
-  useQuery({ queryKey: keys.quote(params), queryFn: () => api.getQuote(params), placeholderData: keepPreviousData });
-
 // تتبع مباشر: Polling كل 5 ثوانٍ
 export const useActiveOrder = () =>
   useQuery({ queryKey: keys.activeOrder, queryFn: api.getActiveOrder, refetchInterval: 5000, staleTime: 0 });
@@ -43,27 +39,9 @@ export const useCaptainProfile = (options = {}) =>
 export const useJobs = () => useQuery({ queryKey: keys.jobs, queryFn: api.getJobs, refetchInterval: 10000 });
 export const useActiveTask = () => useQuery({ queryKey: keys.activeTask, queryFn: api.getActiveTask });
 
-export const useCurrentUser = () =>
-  useQuery({ queryKey: ["current-user"], queryFn: api.getCurrentUser });
 export const useUserAddresses = () =>
   useQuery({ queryKey: ["user-addresses"], queryFn: api.getUserAddresses });
-export const useServiceRequests = (params) =>
-  useQuery({ queryKey: ["service-requests", params], queryFn: () => api.getServiceRequests(params) });
-export const useServiceRequest = (id) =>
-  useQuery({ queryKey: ["service-request", id], queryFn: () => api.getServiceRequest(id), enabled: !!id });
-export const useRequestOffers = (requestId) =>
-  useQuery({ queryKey: ["request-offers", requestId], queryFn: () => api.getRequestOffers(requestId), enabled: !!requestId });
-export const usePayments = (params) =>
-  useQuery({ queryKey: ["payments", params], queryFn: () => api.getPayments(params) });
-export const useInvoices = (params) =>
-  useQuery({ queryKey: ["invoices", params], queryFn: () => api.getInvoices(params) });
-export const useLoyaltyRewards = () =>
-  useQuery({ queryKey: ["loyalty-rewards"], queryFn: api.getLoyaltyRewards });
-
 // ---------- كتابة (useMutation) ----------
-export const useSendOtp = () => useMutation({ mutationFn: api.sendOtp });
-export const useVerifyOtp = () => useMutation({ mutationFn: api.verifyOtp });
-
 export function useCreateOrder() {
   const qc = useQueryClient();
   return useMutation({
@@ -101,18 +79,6 @@ export function useUpdateCaptainSettings() {
 
 export const useSendOffer = () => useMutation({ mutationFn: api.sendOffer });
 
-export function useSubmitInvoice() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: api.submitInvoice,
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: keys.activeTask });
-      qc.invalidateQueries({ queryKey: keys.notifications });
-    },
-  });
-}
-
-
 export const useRateOrder = () => {
   const qc = useQueryClient();
   return useMutation({ mutationFn: ({ id, rating }) => api.rateOrder(id, rating), onSuccess: () => {
@@ -133,10 +99,12 @@ export const useUpdateOrderStatus = () => {
     qc.invalidateQueries({ queryKey: keys.history });
   } });
 };
-export const useCreateServiceRequest = () => useMutation({ mutationFn: api.createServiceRequest });
-export const useAcceptRequestOffer = () => useMutation({ mutationFn: api.acceptRequestOffer });
-export const useCreatePayment = () => useMutation({ mutationFn: api.createPayment });
-export const useUploadInvoice = () => useMutation({ mutationFn: api.uploadInvoice });
-
-
-export const useAdminOverview = (options = {}) => useQuery({ queryKey: ["admin", "overview"], queryFn: api.getAdminOverview, ...options });
+// ---------- الخدمات والدخول والشكاوى ----------
+export const useServiceCatalog = () => useQuery({ queryKey: ["service-catalog"], queryFn: api.getServiceCatalog, staleTime: 1000 * 60 * 5 });
+export const useLogin = () => useMutation({ mutationFn: api.login });
+export const useRegister = () => useMutation({ mutationFn: api.register });
+export const useMyComplaints = () => useQuery({ queryKey: ["my-complaints"], queryFn: api.getMyComplaints });
+export function useCreateComplaint() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: api.createComplaint, onSuccess: () => qc.invalidateQueries({ queryKey: ["my-complaints"] }) });
+}

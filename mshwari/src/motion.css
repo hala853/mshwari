@@ -1,0 +1,72 @@
+/* ==========================================================================
+   حركة مشواري
+   - لحظة دخول واحدة منسّقة في الصفحة الرئيسية (تُعرض مرة واحدة لكل جلسة).
+   - حركات صغيرة تردّ على فعل المستخدم: ضغط، تأكيد، تغيّر حالة، رسالة جديدة.
+   - لا حركة متفرقة على كل قسم. تحترم prefers-reduced-motion (القاعدة العامة في index.css).
+   ========================================================================== */
+
+@keyframes mw-rise   { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes mw-fade   { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mw-settle { from { opacity: 0; transform: rotate(-2deg) translateY(12px) scale(.94); } to { opacity: 1; transform: rotate(-2deg); } }
+@keyframes mw-pop    { 0% { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.1); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes mw-draw   { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes mw-pin    { 0% { opacity: 0; transform: translateY(-22px) scale(.7); } 65% { opacity: 1; transform: translateY(3px) scale(1.04); } 100% { opacity: 1; transform: none; } }
+@keyframes mw-fill   { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes mw-ring   { from { opacity: 0; transform: scale(.82) rotate(-40deg); } to { opacity: 1; transform: none; } }
+@keyframes mw-bubble { from { opacity: 0; transform: translateY(6px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes mw-toast  { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* ---- 1) لحظة الدخول: الرئيسية ---- */
+.is-intro .home-eyebrow,
+.is-intro .home-hero-copy h1,
+.is-intro .home-hero-copy p,
+.is-intro .home-hero-actions { animation: mw-rise .6s cubic-bezier(.22, .8, .3, 1) backwards; }
+.is-intro .home-eyebrow { animation-delay: 0ms; }
+.is-intro .home-hero-copy h1 { animation-delay: 90ms; }
+.is-intro .home-hero-copy p { animation-delay: 180ms; }
+.is-intro .home-hero-actions { animation-delay: 270ms; }
+
+.is-intro .home-map-art { animation: mw-settle .8s cubic-bezier(.22, .8, .3, 1) 120ms backwards; }
+.is-intro .map-float-badge { animation: mw-pop .5s cubic-bezier(.3, 1.4, .5, 1) 1.7s backwards; }
+
+.is-intro .home-progress-card { animation: mw-rise .6s cubic-bezier(.22, .8, .3, 1) 380ms backwards; }
+.is-intro .progress-ring { animation: mw-ring .7s cubic-bezier(.22, .8, .3, 1) 600ms backwards; }
+.is-intro .progress-track i:nth-child(-n+3) { animation: mw-fill .45s ease-out backwards; }
+.home-showcase.is-intro[dir="rtl"] .progress-track i { transform-origin: right; }
+.home-showcase.is-intro[dir="ltr"] .progress-track i { transform-origin: left; }
+.is-intro .progress-track i:nth-child(1) { animation-delay: 780ms; }
+.is-intro .progress-track i:nth-child(2) { animation-delay: 880ms; }
+.is-intro .progress-track i:nth-child(3) { animation-delay: 980ms; }
+
+.is-intro .home-service-card { animation: mw-rise .55s cubic-bezier(.22, .8, .3, 1) backwards; }
+.is-intro .service-0 { animation-delay: 480ms; }
+.is-intro .service-1 { animation-delay: 550ms; }
+.is-intro .service-2 { animation-delay: 620ms; }
+.is-intro .service-3 { animation-delay: 690ms; }
+
+/* ---- الخريطة: الطريق يُرسم من نقطة الانطلاق إلى الوصول، ثم تنزل الدبابيس ---- */
+.map-route { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.map-pin, .map-car { transform-box: fill-box; transform-origin: 50% 100%; }
+.map-car { transform-origin: 50% 50%; }
+.is-intro .map-route, .auth-map-art .map-route { animation: mw-draw 1.1s cubic-bezier(.5, 0, .2, 1) 450ms backwards; }
+.is-intro .map-pin-a, .auth-map-art .map-pin-a { animation: mw-pin .55s cubic-bezier(.3, 1.3, .5, 1) 400ms backwards; }
+.is-intro .map-pin-b, .auth-map-art .map-pin-b { animation: mw-pin .55s cubic-bezier(.3, 1.3, .5, 1) 1.45s backwards; }
+.is-intro .map-car, .auth-map-art .map-car { animation: mw-pop .5s cubic-bezier(.3, 1.4, .5, 1) 1s backwards; }
+
+/* ---- 2) انتقال الصفحات: تلاشٍ خفيف فقط ---- */
+.route-fade { animation: mw-fade .18s ease-out backwards; }
+
+/* ---- 3) ردود الأفعال ---- */
+button { transition-duration: .15s; }
+button, .auth-submit, .home-primary-action, .home-lime-action { transition-property: scale, transform, filter, background-color, box-shadow, border-color, opacity; }
+button:not(:disabled):active, .auth-submit:active, .home-primary-action:active, .home-lime-action:active { scale: .97; transition-duration: .08s; }
+
+.auth-form-fields > * { animation: mw-rise .32s ease-out backwards; }
+.auth-form-fields > :nth-child(2) { animation-delay: 40ms; }
+.auth-form-fields > :nth-child(3) { animation-delay: 80ms; }
+.auth-form-fields > :nth-child(4) { animation-delay: 120ms; }
+[role="alert"] { animation: mw-rise .28s ease-out backwards; }
+
+.toast-in { animation: mw-toast .32s cubic-bezier(.22, .8, .3, 1) backwards; }
+.bubble-in { animation: mw-bubble .2s ease-out backwards; }
+.step-dot[data-state="active"], .step-dot[data-state="done"] { animation: mw-pop .4s cubic-bezier(.3, 1.4, .5, 1) backwards; }

@@ -1,15 +1,26 @@
 import axios from "axios";
-import { API_BASE_URL, USE_MOCK } from "./config";
+import { API_BASE_URL } from "./config";
 
-let accessToken = null;
+const SESSION_KEY = "mishwari_session";
+
+// يستعيد التوكن المحفوظ عند تحميل الصفحة (كان يضيع عند كل Refresh).
+function storedToken() {
+  try { return JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null")?.token || null; }
+  catch { return null; }
+}
+let accessToken = storedToken();
+let onUnauthorized = null;
 
 export const setAccessToken = (token) => {
   accessToken = token || null;
 };
+// يُسجَّل من AuthContext: عند انتهاء صلاحية التوكن (401) يتم تسجيل الخروج تلقائياً.
+export const setUnauthorizedHandler = (handler) => {
+  onUnauthorized = handler;
+};
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
-  withCredentials: true,
   timeout: 20000,
   headers: { Accept: "application/json" },
 });
@@ -19,31 +30,33 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
+// NestJS يرجع message كنص أو كمصفوفة (أخطاء التحقق من الحقول).
+function readableMessage(data, fallback) {
+  const raw = data?.message ?? data?.error;
+  if (Array.isArray(raw)) return raw.join("، ");
+  if (typeof raw === "string" && raw) return raw;
+  return fallback;
+}
+
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    const message =
-      error.response?.data?.message ||
-      error.response?.data?.error ||
-      error.message ||
-      "تعذر الاتصال بالخادم، حاول مرة أخرى.";
-    return Promise.reject(new Error(message));
+    const status = error.response?.status;
+    const isLogin = /\/auth\/(login|register)$/.test(error.config?.url || "");
+    if (status === 401 && accessToken && !isLogin) onUnauthorized?.();
+    const message = readableMessage(
+      error.response?.data,
+      error.response ? `حدث خطأ (${status}).` : "تعذر الاتصال بالخادم، تأكد أن الباك يعمل على المنفذ 3000."
+    );
+    const failure = new Error(message);
+    failure.status = status;
+    failure.details = error.response?.data;
+    return Promise.reject(failure);
   }
 );
 
-/**
- * طبقة طلبات موحدة. جميع الاتصالات الحقيقية تتم عبر Axios و async/await.
- * بيانات mock للعرض فقط، ولا تنفذ عمليات كتابة وهمية.
- */
-export async function request(path, { method = "GET", body, mock, params } = {}) {
-  if (USE_MOCK) {
-    if (method !== "GET" && mock === undefined) {
-      throw new Error("هذه الميزة تحتاج إلى ربط واجهة API الحقيقية أولاً.");
-    }
-    const value = typeof mock === "function" ? mock(body) : mock;
-    return value === undefined ? null : structuredClone(value);
-  }
-
+// طبقة طلبات موحدة: كل البيانات من الباك
+export async function request(path, { method = "GET", body, params } = {}) {
   const isForm = typeof FormData !== "undefined" && body instanceof FormData;
   const response = await apiClient.request({
     url: path,
