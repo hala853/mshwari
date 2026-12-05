@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { Award, CarFront, CheckCircle2, Clock3, Crown, MapPin, Plus, ShoppingBag, Sparkles, Star, Ticket, UserRound, Wallet } from "lucide-react";
+import { USE_MOCK } from "../api";
 import Avatar from "../components/atoms/Avatar";
 import Badge from "../components/atoms/Badge";
 import Button from "../components/atoms/Button";
@@ -27,7 +28,7 @@ export default function ClientProfilePage() {
     <div className="client-profile-page">
       <div className="client-profile-heading">
         <div><span className="client-profile-eyebrow"><Sparkles size={14}/> مساحتك في مشواري</span><h1>ملفي الشخصي</h1><p>كل تفاصيل حسابك ومشاويرك ومكافآتك بمكان واحد.</p></div>
-        <Button onClick={() => navigate("/client/request")}><Plus size={17}/> اطلب خدمة جديدة</Button>
+        <div className="flex flex-wrap gap-2">{!USE_MOCK && <Button variant="soft" onClick={() => navigate("/captain/apply")}>انضمام ككابتن</Button>}<Button onClick={() => navigate("/client/request")}><Plus size={17}/> اطلب خدمة جديدة</Button></div>
       </div>
 
       <QueryBoundary query={profile} height={440}>
@@ -71,7 +72,7 @@ export default function ClientProfilePage() {
             <Card.Title icon={Clock3} aside={<button type="button" className="client-view-all" onClick={()=>navigate("/client/orders")}>عرض كل الطلبات ←</button>}>سجل مشاويري</Card.Title>
             <Card.Body>
               <QueryBoundary query={history} height={220}>
-                {(list) => list.length ? <div className="client-history-list">{list.map((o)=><article key={o.id} className="client-history-row"><span className="client-history-icon"><ShoppingBag size={19}/></span><div className="client-history-main"><b>{o.title}</b><small>{o.meta}</small></div><div className="client-history-price">{o.price ? fmt(o.price) : "مجاني"}</div><div className="client-history-actions"><Badge tone="success">{o.status === "completed" ? "مكتمل" : "ملغى"}</Badge>{o.status === "completed" && (o.rating ? <small className={sub}>تقييمك {o.rating}/5 ★</small> : <div className="flex items-center gap-1" aria-label="قيّمي الخدمة">{[1,2,3,4,5].map((rating)=><button key={rating} type="button" disabled={rateOrder.isPending} onClick={()=>rateOrder.mutate({id:o.id,rating})} className="rounded-lg bg-soft px-1.5 py-1 text-xs font-bold text-primary">{rating}★</button>)}</div>)}</div><Button variant="soft" onClick={()=>navigate("/client/request")}>إعادة الطلب</Button></article>)}</div> : <div className="client-empty-history"><Award size={28}/><b>لسا ما عندك مشاوير سابقة</b><small>أول مشوار إلك بانتظارك!</small><Button variant="accent" onClick={()=>navigate("/client/request")}>ابدئي أول طلب</Button></div>}
+                {(list) => list.length ? <div className="client-history-list">{list.map((o)=><article key={o.id} className="client-history-row"><span className="client-history-icon"><ShoppingBag size={19}/></span><div className="client-history-main"><b>{o.title}</b><small>{o.meta}</small></div><div className="client-history-price">{o.price ? fmt(o.price) : "مجاني"}</div><div className="client-history-actions"><Badge tone="success">{o.status === "completed" ? "مكتمل" : "ملغى"}</Badge>{USE_MOCK && o.status === "completed" && (o.rating ? <small className={sub}>تقييمك {o.rating}/5 ★</small> : <div className="flex items-center gap-1" aria-label="قيّمي الخدمة">{[1,2,3,4,5].map((rating)=><button key={rating} type="button" disabled={rateOrder.isPending} onClick={()=>rateOrder.mutate({id:o.id,rating})} className="rounded-lg bg-soft px-1.5 py-1 text-xs font-bold text-primary">{rating}★</button>)}</div>)}</div><Button variant="soft" onClick={()=>navigate("/client/request")}>إعادة الطلب</Button></article>)}</div> : <div className="client-empty-history"><Award size={28}/><b>لسا ما عندك مشاوير سابقة</b><small>أول مشوار إلك بانتظارك!</small><Button variant="accent" onClick={()=>navigate("/client/request")}>ابدئي أول طلب</Button></div>}
               </QueryBoundary>
             </Card.Body>
           </Card>

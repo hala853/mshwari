@@ -2,6 +2,9 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { CarFront, UserRound, ShieldCheck, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { api, USE_MOCK } from "../api";
+import { setAccessToken } from "../api/client";
+import { toToken } from "../api/adapters";
 import { cx, errorText } from "../styles";
 import MapIllustration from "../components/MapIllustration";
 import { useAppearance } from "../context/AppearanceContext";
@@ -26,8 +29,32 @@ export default function AuthPage() {
   const [error, setError] = useState("");
   const isRegister = mode === "register";
 
+  const [busy, setBusy] = useState(false);
+
+  const signIn = async (identifier) => {
+    const token = toToken(await api.login({ identifier, password }));
+    if (!token) throw new Error("الباك ما رجّع توكن. راجعي دالة toToken.");
+    setAccessToken(token);
+    const user = await api.getCurrentUser();
+    login({ token, user });
+    return user;
+  };
+
+  const submitLive = async () => {
+    if (isRegister && password !== confirm) { setError("كلمتا المرور غير متطابقتين."); return; }
+    setBusy(true);
+    try {
+      if (isRegister) await api.register({ firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim(), phone: phone.trim(), password });
+      const user = await signIn(isRegister ? email.trim() : username.trim());
+      const home = user.role === "admin" ? "/admin" : user.role === "captain" ? "/captain/jobs" : isRegister && role === "captain" ? "/captain/apply" : "/client/profile";
+      navigate(home, { replace: true });
+    } catch (e) { setAccessToken(null); setError(e.message); }
+    finally { setBusy(false); }
+  };
+
   const submit = (event) => {
     event.preventDefault(); setError("");
+    if (!USE_MOCK) { submitLive(); return; }
     const users = readUsers();
     if (!isRegister) {
       const account = users.find((u) => (u.username || "").toLowerCase() === username.trim().toLowerCase() && u.password === password);
@@ -74,16 +101,16 @@ export default function AuthPage() {
         {isRegister && <div className="auth-role-grid">{[{id:"client",title:text.client,emoji:"🧑🏻‍💼"},{id:"captain",title:text.captain,emoji:"👨🏻‍✈️"}].map(({id,title,emoji})=><button type="button" onClick={()=>setRole(id)} className={role===id?"selected":""} key={id}><span>{emoji}</span>{title}</button>)}</div>}
         <form onSubmit={submit} className="auth-form-fields">
           {isRegister && <div className="auth-name-row"><input required value={firstName} onChange={e=>setFirstName(e.target.value)} placeholder={text.firstName} className="auth-input"/><input required value={lastName} onChange={e=>setLastName(e.target.value)} placeholder={text.lastName} className="auth-input"/></div>}
-          {!isRegister && <label className="auth-field-label">{text.username}<input required value={username} onChange={e=>setUsername(e.target.value)} placeholder={text.usernamePlaceholder} autoComplete="username" className="auth-input"/></label>}
+          {!isRegister && <label className="auth-field-label">{USE_MOCK ? text.username : text.email}<input required type={USE_MOCK ? "text" : "email"} value={username} onChange={e=>setUsername(e.target.value)} placeholder={USE_MOCK ? text.usernamePlaceholder : text.email} autoComplete="username" className="auth-input"/></label>}
           {isRegister && <><input required type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder={text.email} className="auth-input"/><input required value={phone} onChange={e=>setPhone(e.target.value)} placeholder={text.phone} inputMode="tel" className="auth-input"/></>}
           <div className="auth-password-wrap"><input required type={showPassword?"text":"password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder={text.password} autoComplete={isRegister?"new-password":"current-password"} className="auth-input"/><button type="button" onClick={()=>setShowPassword(!showPassword)} aria-label={text.password}>{showPassword?<EyeOff size={18}/>:<Eye size={18}/>}</button></div>
           {isRegister && <input required type="password" value={confirm} onChange={e=>setConfirm(e.target.value)} placeholder={text.confirm} className="auth-input"/>}
           {error && <p role="alert" className={errorText}>{error}</p>}
-          <button className="auth-submit">{isRegister?text.submitRegister:text.submitLogin}<ArrowRight size={19}/></button>
+          <button className="auth-submit" disabled={busy}>{isRegister?text.submitRegister:text.submitLogin}<ArrowRight size={19}/></button>
         </form>
         <div className="auth-switch-copy">{isRegister?text.hasAccount:text.noAccount} <button type="button" onClick={()=>{setMode(isRegister?"login":"register");setError("");}}>{isRegister?text.login:text.register}</button></div>
-        {!isRegister && <div className="auth-demo-hint"><b>{text.demo}</b><span>admin / admin123</span></div>}
-        <p className="auth-local-note"><ShieldCheck size={14}/> {text.local}</p>
+        {USE_MOCK && !isRegister && <div className="auth-demo-hint"><b>{text.demo}</b><span>admin / admin123</span></div>}
+        {USE_MOCK && <p className="auth-local-note"><ShieldCheck size={14}/> {text.local}</p>}
       </div>
     </section>
   </div>;

@@ -6,6 +6,7 @@ import FormField from "../components/molecules/FormField";
 import QueryBoundary from "../components/molecules/QueryBoundary";
 import Stepper from "../components/molecules/Stepper";
 import Card from "../components/ui/Card";
+import { USE_MOCK } from "../api";
 import { fmt } from "../constants";
 import { useActiveTask, useSubmitInvoice, useUpdateOrderStatus } from "../hooks/queries";
 import { cx, errorText, okText, splitRev, stack, sub } from "../styles";
@@ -88,11 +89,13 @@ export default function ActiveTaskPage() {
               </div>
               <h4 className="font-bold">حدّث مراحل تنفيذ المهمة</h4>
               <Stepper steps={t.stages} current={t.current} />
+              {USE_MOCK && <>
               <Button block variant="soft" disabled={updateStatus.isPending || t.current > 0} onClick={() => updateStatus.mutate({ id: t.orderNo, status: "arrived" })}>تأكيد الوصول إلى موقع العميل</Button>
               <Button block disabled={updateStatus.isPending} onClick={() => updateStatus.mutate({ id: t.orderNo, status: "completed" })}>إنهاء المهمة وتأكيد التسليم</Button>
+              </>}
             </Card.Body>
           </Card>
-          <InvoiceUpload fare={t.fare} />
+          {USE_MOCK && <InvoiceUpload fare={t.fare} />}
         </div>
       )}
     </QueryBoundary>

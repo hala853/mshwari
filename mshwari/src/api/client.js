@@ -9,7 +9,7 @@ export const setAccessToken = (token) => {
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
-  withCredentials: true,
+  withCredentials: false,
   timeout: 20000,
   headers: { Accept: "application/json" },
 });
@@ -22,12 +22,13 @@ apiClient.interceptors.request.use((config) => {
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
+    const raw = error.response?.data?.message;
     const message =
-      error.response?.data?.message ||
+      (Array.isArray(raw) ? raw.join("، ") : raw) ||
       error.response?.data?.error ||
       error.message ||
       "تعذر الاتصال بالخادم، حاول مرة أخرى.";
-    return Promise.reject(new Error(message));
+    return Promise.reject(Object.assign(new Error(message), { status: error.response?.status }));
   }
 );
 

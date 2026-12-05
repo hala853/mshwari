@@ -6,8 +6,9 @@ import { Select } from "../components/atoms/Input";
 import FormField from "../components/molecules/FormField";
 import QueryBoundary from "../components/molecules/QueryBoundary";
 import Card from "../components/ui/Card";
-import { SERVICES, fullName, initialsOf } from "../constants";
-import { useCaptainProfile, useUpdateCaptainSettings, useOrderHistory } from "../hooks/queries";
+import { fullName, initialsOf } from "../constants";
+import { USE_MOCK } from "../api";
+import { useCaptainProfile, useUpdateCaptainSettings, useOrderHistory, useServices } from "../hooks/queries";
 import { cx, listItem, okText, splitSide, stack, sub } from "../styles";
 
 function Settings({ profile }) {
@@ -22,6 +23,7 @@ function Settings({ profile }) {
   const [docError, setDocError] = useState("");
   const readImage = (file, setter) => { if (!file) return; if (!file.type.startsWith("image/") || file.size > 2*1024*1024) { setDocError("اختاري صورة فقط وبحجم لا يتجاوز 2MB."); return; } const reader = new FileReader(); reader.onload = () => setter(String(reader.result)); reader.readAsDataURL(file); };
   const save = useUpdateCaptainSettings();
+  const catalog = useServices();
   const toggle = (id) => setServices((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
 
   return (
@@ -30,7 +32,7 @@ function Settings({ profile }) {
       <Card.Body className={stack}>
         <FormField label="الخدمات التي أجيدها وأستقبل طلباتها">
           <div className="flex flex-wrap gap-2">
-            {SERVICES.map((s) => {
+            {(catalog.data || []).map((s) => {
               const on = services.includes(s.id);
               return (
                 <button key={s.id} type="button" onClick={() => toggle(s.id)}
@@ -51,8 +53,9 @@ function Settings({ profile }) {
         <FormField label="نوع المركبة"><Select value={vehicleType} onChange={e=>setVehicleType(e.target.value)}><option>سيارة</option><option>دراجة نارية</option><option>دراجة هوائية</option><option>مركبة نقل</option></Select></FormField>
         <FormField label="موديل المركبة"><input className="w-full rounded-xl border border-line bg-mist px-3 py-2.5 text-sm" value={vehicleModel} onChange={e=>setVehicleModel(e.target.value)} placeholder="مثال: Kia Rio 2022"/></FormField>
         <FormField label="رقم اللوحة"><input className="w-full rounded-xl border border-line bg-mist px-3 py-2.5 text-sm" value={plateNumber} onChange={e=>setPlateNumber(e.target.value)} placeholder="رقم اللوحة"/></FormField>
-        <div className="grid gap-3 sm:grid-cols-2"><label className="cursor-pointer rounded-xl border border-dashed border-primary bg-soft p-3 text-sm font-bold">صورة الهوية الشخصية{identityImage && <img src={identityImage} alt="الهوية" className="mt-2 h-24 w-full rounded-lg object-cover"/>}<input type="file" accept="image/*" className="mt-2 block w-full text-xs" onChange={e=>readImage(e.target.files?.[0],setIdentityImage)}/></label><label className="cursor-pointer rounded-xl border border-dashed border-primary bg-soft p-3 text-sm font-bold">صورة رخصة القيادة{licenseImage && <img src={licenseImage} alt="الرخصة" className="mt-2 h-24 w-full rounded-lg object-cover"/>}<input type="file" accept="image/*" className="mt-2 block w-full text-xs" onChange={e=>readImage(e.target.files?.[0],setLicenseImage)}/></label></div>{docError && <p className="text-xs text-danger">{docError}</p>}
+        {USE_MOCK && <div className="grid gap-3 sm:grid-cols-2"><label className="cursor-pointer rounded-xl border border-dashed border-primary bg-soft p-3 text-sm font-bold">صورة الهوية الشخصية{identityImage && <img src={identityImage} alt="الهوية" className="mt-2 h-24 w-full rounded-lg object-cover"/>}<input type="file" accept="image/*" className="mt-2 block w-full text-xs" onChange={e=>readImage(e.target.files?.[0],setIdentityImage)}/></label><label className="cursor-pointer rounded-xl border border-dashed border-primary bg-soft p-3 text-sm font-bold">صورة رخصة القيادة{licenseImage && <img src={licenseImage} alt="الرخصة" className="mt-2 h-24 w-full rounded-lg object-cover"/>}<input type="file" accept="image/*" className="mt-2 block w-full text-xs" onChange={e=>readImage(e.target.files?.[0],setLicenseImage)}/></label></div>}{docError && <p className="text-xs text-danger">{docError}</p>}
         <label className="flex items-center justify-between rounded-xl bg-mist p-3 text-sm font-bold"><span>متاح لاستقبال الطلبات</span><input type="checkbox" checked={available} onChange={e=>setAvailable(e.target.checked)} className="size-5 accent-primary"/></label>
+        {save.isError && <p className="text-sm text-danger">{save.error.message}</p>}
         {save.isSuccess && <p className={okText}>تم حفظ التعديلات ✓</p>}
         <Button block disabled={save.isPending} onClick={() => save.mutate({ services, avgArrival, vehicleType, vehicleModel, plateNumber, available, identityImage, licenseImage })}>
           {save.isPending ? "جارٍ الحفظ..." : "حفظ التعديلات وتفعيل استقبال الطلبات"}

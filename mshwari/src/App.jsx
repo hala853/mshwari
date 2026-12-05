@@ -14,6 +14,9 @@ import JobBoardPage from "./pages/JobBoardPage";
 import ActiveTaskPage from "./pages/ActiveTaskPage";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
 import SupportPage from "./pages/SupportPage";
+import LiveSupportPage from "./pages/LiveSupportPage";
+import LiveAdminPage from "./pages/LiveAdminPage";
+import { USE_MOCK } from "./api";
 
 export default function App() {
   return (
@@ -23,11 +26,12 @@ export default function App() {
         <Route path="auth" element={<AuthPage />} />
         <Route element={<ProtectedRoute />}>
           <Route path="chat" element={<ChatPage />} />
-          <Route path="support" element={<SupportPage />} />
+          <Route path="support" element={USE_MOCK ? <SupportPage /> : <LiveSupportPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
         </Route>
-        <Route element={<ProtectedRoute role="admin" />}><Route path="admin" element={<AdminDashboardPage />} /></Route>
+        <Route element={<ProtectedRoute role="admin" />}><Route path="admin" element={USE_MOCK ? <AdminDashboardPage /> : <LiveAdminPage />} /></Route>
         <Route element={<ProtectedRoute role="client" />}>
+          <Route path="captain/apply" element={<CaptainProfilePage />} />
           <Route path="client/request" element={<ServiceRequestPage />} />
           <Route path="client/payment" element={<PaymentPage />} />
           <Route path="client/orders" element={<ClientOrdersPage />} />

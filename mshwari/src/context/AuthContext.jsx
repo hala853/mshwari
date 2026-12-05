@@ -3,11 +3,14 @@ import { setAccessToken } from "../api/client";
 import { useQueryClient } from "@tanstack/react-query";
 
 const AuthContext = createContext(null);
-const SESSION_KEY = "mishwari_demo_session";
+const SESSION_KEY = import.meta.env.VITE_API_BASE_URL ? "mishwari_session" : "mishwari_demo_session";
 function readSession() {
   try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); }
   catch { return null; }
 }
+// استرجاع التوكن بعد تحديث الصفحة
+setAccessToken(readSession()?.token);
+
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(readSession);
   const queryClient = useQueryClient();

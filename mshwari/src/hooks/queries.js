@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import * as api from "../api/services";
+import { api } from "../api";
 
 // مفاتيح الكاش مركزية لتسهيل invalidateQueries
 export const keys = {
@@ -122,7 +122,7 @@ export const useRateOrder = () => {
 };
 export const useCreateUserAddress = () => {
   const qc = useQueryClient();
-  return useMutation({ mutationFn: api.createUserAddress, onSuccess: () => qc.invalidateQueries({ queryKey: keys.clientProfile }) });
+  return useMutation({ mutationFn: api.createUserAddress, onSuccess: () => { qc.invalidateQueries({ queryKey: keys.clientProfile }); qc.invalidateQueries({ queryKey: ["user-addresses"] }); } });
 };
 export const useUpdateOrderStatus = () => {
   const qc = useQueryClient();
@@ -140,3 +140,5 @@ export const useUploadInvoice = () => useMutation({ mutationFn: api.uploadInvoic
 
 
 export const useAdminOverview = (options = {}) => useQuery({ queryKey: ["admin", "overview"], queryFn: api.getAdminOverview, ...options });
+
+export const useServices = () => useQuery({ queryKey: ["services"], queryFn: api.getServices });

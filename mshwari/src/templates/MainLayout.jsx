@@ -31,5 +31,5 @@ export default function MainLayout() {
     }, 50);
     return () => window.clearTimeout(timer);
   }, [pathname, hash]);
-  return <><CursorGlow />{!isAuth && <Navbar />}<main className={isAuth ? "auth-main" : "mx-auto min-h-[calc(100dvh-70px)] max-w-6xl min-w-0 px-3 pb-28 pt-3 sm:px-5 sm:pb-24 sm:pt-5 lg:min-h-[calc(100dvh-82px)] lg:pb-8"}><Outlet /></main></>;
+  return <><CursorGlow />{!isAuth && <Navbar />}<main className={isAuth ? "auth-main" : "mx-auto min-h-[calc(100dvh-70px)] max-w-6xl min-w-0 px-3 pb-28 pt-3 sm:px-5 sm:pb-24 sm:pt-5 lg:min-h-[calc(100dvh-82px)] lg:pb-8"}><div key={pathname} className="page-enter"><Outlet /></div></main></>;
 }

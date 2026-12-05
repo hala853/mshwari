@@ -6,7 +6,11 @@ export default defineConfig({
   plugins: [react()],
   server: {
     host: "0.0.0.0",
-    port: 3000,
+    port: 5173,
+    // الواجهة بتبعت على /api و Vite بيحوّلها للباك المحلي، فما في مشكلة CORS
+    proxy: {
+      "/api": { target: "http://localhost:3000", changeOrigin: true, rewrite: (path) => path.replace(/^\/api/, "") },
+    },
     strictPort: true,
     allowedHosts: ["single-page-app-13409da92b6413f0.v0.build"],
   },
