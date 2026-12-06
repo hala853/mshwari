@@ -89,8 +89,13 @@ export async function login({ username, password }) {
 
 export async function register(form) {
   await request("/auth/register", { method: "POST", body: registerPayload(form) });
-  if (form.role === "captain") sessionStorage.setItem(intentKey(form.username), "1");
-  return login({ username: form.username, password: form.password });
+  const session = await login({ username: form.username, password: form.password });
+  if (form.role === "captain") {
+    // طلب الانضمام يُنشأ فوراً (PENDING) ليظهر للأدمن في الكباتن وتبويب التوثيق.
+    try { await request("/assintant", { method: "POST", body: assistantPayload([]) }); } catch { /* موجود مسبقاً */ }
+    session.user = { ...session.user, role: "captain" };
+  }
+  return session;
 }
 
 // ---------- العناوين ----------
