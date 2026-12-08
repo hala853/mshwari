@@ -216,3 +216,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .home-map-section h2{margin:8px 0;color:#211e32;font-size:22px;font-weight:900}.home-map-section p{color:#69657a;font-size:14px;line-height:1.9}
 .home-map-frame{width:100%;height:320px;border:0;border-radius:20px}
 @media(max-width:700px){.home-map-section{grid-template-columns:1fr}.home-map-frame{height:260px}.home-hero{grid-template-areas:"copy" "map" "services" "hint" "progress"}}
+
+
+/* Customer captain selection and manual Sham Cash transfer details */
+.available-captains,.shamcash-payment{display:grid;gap:13px;padding:18px;border:1px solid #e8e4f8;border-radius:18px;background:white}
+.available-captains article{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid #eeeaf8;border-radius:13px}
+.available-captains article small{display:block;margin-top:4px;color:#777;font-size:11px}
+.available-captains button{padding:10px 16px;border:0;border-radius:11px;background:#6857f5;color:white;font-weight:800}
+.shamcash-payment small{color:#777;font-size:11px;line-height:1.7}
+.shamcash-payment>div{display:flex;justify-content:space-between;gap:12px;padding:10px;border-radius:10px;background:#f7f5ff}
+.shamcash-payment>div span{color:#777;font-size:12px}
+@media(max-width:560px){.available-captains article,.shamcash-payment>div{align-items:flex-start;flex-direction:column}}

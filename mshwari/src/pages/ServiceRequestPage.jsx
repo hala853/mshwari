@@ -12,7 +12,7 @@ import { useServiceCatalog, useUserAddresses } from "../hooks/queries";
 import { split, stack } from "../styles";
 import { useAppearance } from "../context/AppearanceContext";
 
-export const EMPTY_DRAFT = { type: "shopping", when: "now", details: "", attachments: [], addressId: "", newAddress: "", scheduledAt: "" };
+export const EMPTY_DRAFT = { type: "shopping", when: "now", details: "", attachments: [], addressId: "", newAddress: "", scheduledAt: "", paymentMethod: "CASH" };
 
 export default function ServiceRequestPage() {
   const navigate = useNavigate();
@@ -37,7 +37,7 @@ export default function ServiceRequestPage() {
   const valid = draft.details.trim() && typeOk && hasAddress && (draft.when !== "scheduled" || !!draft.scheduledAt);
   const fieldClass = "w-full rounded-xl border border-line bg-mist px-3 py-2.5 text-sm";
 
-  const text = isArabic ? {title:"إنشاء طلب مشوار جديد",choose:"1. اختر نوع المشوار",time:"2. وقت التنفيذ",now:"فوري الآن",hour:"بعد ساعة",scheduled:"مجدول",details:"3. تفاصيل الطلب",placeholder:"اكتبي قائمة المشتريات أو تفاصيل الخدمة بالتفصيل...",images:"صور مرفقة بالطلب",imageLimit:"صور فقط، بحد أقصى 1MB للصورة",addImages:"إضافة صور",continue:"متابعة إلى مراجعة الطلب",ready:"طلبك صار جاهزاً!",readyText:"اختاري الخدمة واكتبي تفاصيلها، وسيتم إرسال الطلب للكباتن المتاحين.",pay:"الدفع كاش عند انتهاء المهمة"} : {title:"Create a new trip request",choose:"1. Choose trip type",time:"2. Execution time",now:"Now",hour:"In one hour",scheduled:"Scheduled",details:"3. Request details",placeholder:"Write your shopping list or describe the service...",images:"Request photos",imageLimit:"Images only, maximum 1MB per image",addImages:"Add images",continue:"Continue to request review",ready:"Your request is ready!",readyText:"Choose the service and enter the details; it will be sent to available captains.",pay:"Cash payment when the task is done"};
+  const text = isArabic ? {title:"إنشاء طلب مشوار جديد",choose:"1. اختر نوع المشوار",time:"2. وقت التنفيذ",now:"فوري الآن",hour:"بعد ساعة",scheduled:"مجدول",details:"3. تفاصيل الطلب",placeholder:"اكتبي قائمة المشتريات أو تفاصيل الخدمة بالتفصيل...",images:"صور مرفقة بالطلب",imageLimit:"صور فقط، بحد أقصى 1MB للصورة",addImages:"إضافة صور",continue:"متابعة إلى مراجعة الطلب",ready:"طلبك صار جاهزاً!",readyText:"اختاري الخدمة واكتبي تفاصيلها، وسيتم إرسال الطلب للكباتن المتاحين.",pay:"اختاري طريقة الدفع في الخطوة التالية"} : {title:"Create a new trip request",choose:"1. Choose trip type",time:"2. Execution time",now:"Now",hour:"In one hour",scheduled:"Scheduled",details:"3. Request details",placeholder:"Write your shopping list or describe the service...",images:"Request photos",imageLimit:"Images only, maximum 1MB per image",addImages:"Add images",continue:"Continue to request review",ready:"Your request is ready!",readyText:"Choose the service and enter the details; it will be sent to available captains.",pay:"Choose your payment method in the next step"};
 
   return (
     <div className={split}>
@@ -78,7 +78,7 @@ export default function ServiceRequestPage() {
           <div className="grid size-16 place-items-center rounded-2xl bg-[#eeeaff] text-[#6857f5] shadow-sm"><ShoppingBagIcon /></div>
           <b className="text-lg">طلبك صار جاهزاً!</b>
           <p className="max-w-xs text-sm leading-7 text-gray-500">اختاري الخدمة واكتبي تفاصيلها، وسيتم إرسال الطلب للكباتن المتاحين.</p>
-          <div className="rounded-xl bg-[#f4fbdc] px-4 py-3 text-sm font-semibold text-[#566b20]">الدفع كاش عند انتهاء المهمة</div>
+          <div className="rounded-xl bg-[#f4fbdc] px-4 py-3 text-sm font-semibold text-[#566b20]">اختاري شام كاش أو الدفع النقدي في الخطوة التالية</div>
         </Card.Body>
       </Card>
     </div>

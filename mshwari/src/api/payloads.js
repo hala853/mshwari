@@ -15,11 +15,12 @@ export const loginPayload = ({ username, password }) => ({ username, password })
 export const addressPayload = (label) => ({ label });
 
 // POST /orders  — طلب واحد يحتوي مهمة واحدة (executionType: ONDEMAND | SCHEDULED)
-export const orderPayload = ({ addressId, serviceId, details, when, scheduledAt }) => {
+export const orderPayload = ({ addressId, serviceId, details, when, scheduledAt, paymentMethod }) => {
   const scheduled = when !== "now";
   const hourLater = new Date(Date.now() + 60 * 60 * 1000).toISOString();
   return {
     addressId,
+    paymentMethod: paymentMethod === 'SHAM_CASH' ? 'SHAM_CASH' : 'CASH',
     tasks: [
       {
         serviceId,
@@ -42,4 +43,10 @@ export const messagePayload = ({ conversationId, text }) => ({
 export const complaintPayload = ({ subject, details }) => ({ subject, description: details });
 
 // POST /assintant و PATCH /assintant/me  — الاختصاصات = معرّفات الخدمات
-export const assistantPayload = (serviceIds) => ({ serviceIds });
+export const assistantPayload = (serviceIds, extras = {}) => ({
+  serviceIds,
+  ...(extras.vehicleType ? { vehicleType: extras.vehicleType } : {}),
+  ...(extras.identityDocumentUrl ? { identityDocumentUrl: extras.identityDocumentUrl } : {}),
+  ...(extras.shamCashAccount !== undefined ? { shamCashAccount: extras.shamCashAccount } : {}),
+  ...(extras.isAvailable !== undefined ? { isAvailable: extras.isAvailable } : {}),
+});

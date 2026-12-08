@@ -113,20 +113,36 @@ function captainOf(o) {
   const u = accepted?.assistant?.user ?? accepted?.assistant ?? accepted?.user;
   if (!u) return null;
   const name = displayName(u) || "المندوب";
-  return { name, initials: name.slice(0, 1), rating: null, trips: null };
+  return {
+    name, initials: name.slice(0, 1), rating: null, trips: null,
+    firstName: u.firstName || "", lastName: u.lastName || "",
+    vehicleType: accepted?.assistant?.vehicleType || "CAR",
+    shamCashAccount: accepted?.assistant?.shamCashAccount || "",
+  };
+}
+// الكابتن الذي اختاره العميل ولم يقبل بعد (عرض OFFERED)
+function offeredOf(o) {
+  const offered = taskAssignments(o).find((a) => upper(a.status) === "OFFERED");
+  const u = offered?.assistant?.user;
+  if (!u) return null;
+  return { firstName: u.firstName || "", lastName: u.lastName || "", name: displayName(u), vehicleType: offered.assistant.vehicleType || "CAR", shamCashAccount: offered.assistant.shamCashAccount || "" };
 }
 function normalizeOrder(o) {
   const first = orderTasks(o)[0] ?? {};
   const service = first.service ?? {};
   return {
     id: o.id,
+    taskId: first.id,
+    serviceId: first.serviceId ?? service.id,
     status: upper(o.status),
+    paymentMethod: upper(o.paymentMethod || 'CASH'),
     address: addressLabel(o.address ?? o.addressId),
     details: pick(first.description, o.description, "") ,
     type: pick(service.name, service.title, ""),
     price: orderTasks(o).reduce((sum, t) => sum + Number(pick(t.service?.price, t.price, 0)), 0),
     createdAt: o.createdAt,
     captain: captainOf(o),
+    offered: offeredOf(o),
   };
 }
 const newestFirst = (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
@@ -143,7 +159,7 @@ export async function createOrder(draft) {
   if (!addressId) throw new Error("اختر عنوان التنفيذ أو أضف عنواناً جديداً.");
   const res = await request("/orders", {
     method: "POST",
-    body: orderPayload({ addressId, serviceId: draft.type, details: draft.details.trim(), when: draft.when, scheduledAt: draft.scheduledAt ? new Date(draft.scheduledAt).toISOString() : undefined }),
+    body: orderPayload({ addressId, serviceId: draft.type, details: draft.details.trim(), when: draft.when, scheduledAt: draft.scheduledAt ? new Date(draft.scheduledAt).toISOString() : undefined, paymentMethod: draft.paymentMethod }),
   });
   return { id: res?.id };
 }
@@ -309,19 +325,28 @@ export async function getCaptainProfile() {
     trips: (await myAssignments().catch(() => [])).filter((a) => a.status === "ACCEPTED" && a.taskStatus === "COMPLETED").length,
     services,
     avgArrival: extras.avgArrival ?? "10-15",
-    vehicleType: extras.vehicleType ?? "سيارة",
-    available: extras.available ?? true,
+    vehicleType: profile?.vehicleType === "MOTORCYCLE" ? "دراجة نارية" : (profile?.vehicleType === "CAR" ? "سيارة" : (extras.vehicleType ?? "سيارة")),
+    shamCashAccount: profile?.shamCashAccount ?? extras.shamCashAccount ?? "",
+    identityDocumentUrl: profile?.identityDocumentUrl ?? extras.identityDocumentUrl ?? "",
+    available: profile?.isAvailable ?? extras.available ?? true,
     docs: [
-      { id: "identity", title: "صورة الهوية الشخصية", image: extras.identityImage || null, status: extras.identityImage ? "محفوظة على هذا الجهاز فقط" : "لم يتم الرفع" },
+      { id: "identity", title: "صورة الهوية الشخصية", image: /^data:image\//.test(profile?.identityDocumentUrl || "") ? profile.identityDocumentUrl : (extras.identityImage || null), status: profile?.identityDocumentUrl ? "مرفوعة وبانتظار مراجعة الأدمن" : "لم يتم الرفع" },
       { id: "license", title: "صورة رخصة القيادة", image: extras.licenseImage || null, status: extras.licenseImage ? "محفوظة على هذا الجهاز فقط" : "لم يتم الرفع" },
     ],
   };
 }
 export async function updateCaptainSettings(settings) {
   const { services = [], ...extras } = settings;
-  sessionStorage.setItem(extrasKey(), JSON.stringify(extras)); // مركبة/وثائق: لا مسار لها في الباك حالياً
+  sessionStorage.setItem(extrasKey(), JSON.stringify(extras));
   let exists = true;
-  try { await request("/assintant/me"); } catch { exists = false; }
-  await request(exists ? "/assintant/me" : "/assintant", { method: exists ? "PATCH" : "POST", body: assistantPayload(services) });
+  try { await request("/assintant/me"); } catch (e) { if (![403, 404].includes(e.status)) throw e; exists = false; }
+  const vehicleType = extras.vehicleType === "دراجة نارية" ? "MOTORCYCLE" : "CAR";
+  const payload = assistantPayload(services, {
+    vehicleType,
+    identityDocumentUrl: extras.identityImage || extras.identityDocumentUrl || "",
+    shamCashAccount: extras.shamCashAccount || "",
+    isAvailable: extras.available ?? true,
+  });
+  await request(exists ? "/assintant/me" : "/assintant", { method: exists ? "PATCH" : "POST", body: payload });
   return settings;
 }

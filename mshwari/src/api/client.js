@@ -1,5 +1,6 @@
 import axios from "axios";
-import { API_BASE_URL } from "./config";
+import { API_BASE_URL, LOCAL_DEMO } from "./config";
+import { localRequest } from "./localBackend";
 
 const SESSION_KEY = "mishwari_session";
 
@@ -57,6 +58,14 @@ apiClient.interceptors.response.use(
 
 // طبقة طلبات موحدة: كل البيانات من الباك
 export async function request(path, { method = "GET", body, params } = {}) {
+  if (LOCAL_DEMO) {
+    try {
+      return await localRequest(path, { method, body, token: accessToken });
+    } catch (error) {
+      if (error.status === 401 && accessToken && !/\/auth\/(login|register)$/.test(path)) onUnauthorized?.();
+      throw error;
+    }
+  }
   const isForm = typeof FormData !== "undefined" && body instanceof FormData;
   const response = await apiClient.request({
     url: path,
